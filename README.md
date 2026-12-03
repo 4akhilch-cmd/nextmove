@@ -6,6 +6,8 @@
 
 **Live demo:** https://nextmove-seven-dun.vercel.app (no login; click **Try the demo student** for the full journey with zero typing)
 
+![NextMove landing page: the Class 10 fork, a fog of options and one red-pen route](docs/screenshot.png)
+
 Built for **PromptWars × InTheLoop** (Hack2skill × Google for Developers), problem statement **"AI-Powered Career OS"**. Written with **Google Antigravity**, powered by **Gemini**.
 
 ---
