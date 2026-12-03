@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 const mockGenerateContent = vi.fn();
 const mockEmbedContent = vi.fn();
+const mockConstructorCalls: unknown[] = [];
 
 vi.mock('@google/genai', async (importOriginal) => {
   const actual = await importOriginal<typeof GenAIModule>();
@@ -13,6 +14,9 @@ vi.mock('@google/genai', async (importOriginal) => {
       generateContent: mockGenerateContent,
       embedContent: mockEmbedContent,
     };
+    constructor(opts: unknown) {
+      mockConstructorCalls.push(opts);
+    }
   }
   return { ...actual, GoogleGenAI: MockGoogleGenAI };
 });
@@ -29,7 +33,8 @@ describe('lib/gemini configuration and vector maths', () => {
   it('reads env variables with defaults and detects missing/blank keys', () => {
     expect(getGeminiConfig({})).toEqual({
       apiKey: null,
-      model: 'gemini-flash-latest',
+      model: 'gemini-flash-lite-latest',
+      fallbackModel: 'gemini-flash-lite-latest',
       embedModel: 'gemini-embedding-001',
       aiConfigured: false,
     });
@@ -38,11 +43,13 @@ describe('lib/gemini configuration and vector maths', () => {
       getGeminiConfig({
         GEMINI_API_KEY: 'test-key',
         GEMINI_MODEL: 'gemini-custom',
+        GEMINI_FALLBACK_MODEL: 'gemini-lite-custom',
         GEMINI_EMBED_MODEL: 'embed-custom',
       }),
     ).toEqual({
       apiKey: 'test-key',
       model: 'gemini-custom',
+      fallbackModel: 'gemini-lite-custom',
       embedModel: 'embed-custom',
       aiConfigured: true,
     });
@@ -100,14 +107,17 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
   beforeEach(() => {
     mockGenerateContent.mockReset();
     mockEmbedContent.mockReset();
+    mockConstructorCalls.length = 0;
   });
 
-  it('generates and validates structured JSON and retries once on 429/503', async () => {
+  it('pins apiVersion v1beta, generates validated JSON and retries once on 429/503', async () => {
     const client = createGeminiClient({
       env: { GEMINI_API_KEY: 'fake-key' },
       timeoutMs: 500,
       retryDelayMs: 5,
     })!;
+
+    expect(mockConstructorCalls[0]).toEqual({ apiKey: 'fake-key', apiVersion: 'v1beta' });
 
     mockGenerateContent
       .mockRejectedValueOnce({ status: 429, message: 'Too Many Requests' })
@@ -120,10 +130,52 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
       model: string;
       config: { responseMimeType: string; responseSchema: unknown; abortSignal: AbortSignal };
     };
-    expect(firstCallArgs.model).toBe('gemini-flash-latest');
+    expect(firstCallArgs.model).toBe('gemini-flash-lite-latest');
     expect(firstCallArgs.config.responseMimeType).toBe('application/json');
     expect(firstCallArgs.config.responseSchema).toBe(sampleSchema);
     expect(firstCallArgs.config.abortSignal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('falls back once to GEMINI_FALLBACK_MODEL when primary model stays overloaded (503/429)', async () => {
+    const client = createGeminiClient({
+      env: {
+        GEMINI_API_KEY: 'fake-key',
+        GEMINI_MODEL: 'gemini-flash-latest',
+        GEMINI_FALLBACK_MODEL: 'gemini-flash-lite-latest',
+      },
+      timeoutMs: 500,
+      retryDelayMs: 0,
+    })!;
+
+    mockGenerateContent
+      .mockRejectedValueOnce({ status: 503, message: 'UNAVAILABLE' })
+      .mockRejectedValueOnce(new Error('503 UNAVAILABLE'))
+      .mockResolvedValueOnce({ text: JSON.stringify({ answer: 'from-lite' }) });
+
+    const out = await client.generateJson('hello', sampleSchema, sampleZod);
+    expect(out).toEqual({ answer: 'from-lite' });
+    expect(mockGenerateContent).toHaveBeenCalledTimes(3);
+    expect((mockGenerateContent.mock.calls[0]?.[0] as { model: string }).model).toBe(
+      'gemini-flash-latest',
+    );
+    expect((mockGenerateContent.mock.calls[1]?.[0] as { model: string }).model).toBe(
+      'gemini-flash-latest',
+    );
+    expect((mockGenerateContent.mock.calls[2]?.[0] as { model: string }).model).toBe(
+      'gemini-flash-lite-latest',
+    );
+
+    // Also verifies grounded search fallback on persistent 429
+    mockGenerateContent
+      .mockRejectedValueOnce({ status: 429 })
+      .mockRejectedValueOnce({ status: 429 })
+      .mockResolvedValueOnce({ text: 'Live fallback search result' });
+
+    const grounded = await client.generateGroundedSearch('Find internships');
+    expect(grounded.text).toBe('Live fallback search result');
+    expect((mockGenerateContent.mock.calls[5]?.[0] as { model: string }).model).toBe(
+      'gemini-flash-lite-latest',
+    );
   });
 
   it('rejects on malformed JSON, empty text, schema violation, non-retryable error, and timeout', async () => {
@@ -153,7 +205,7 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
     );
     expect(mockGenerateContent).toHaveBeenCalledTimes(5);
 
-    // 503 retries once and surfaces second failure
+    // 503 retries once and surfaces second failure when fallbackModel === model
     mockGenerateContent
       .mockRejectedValueOnce({ status: 503 })
       .mockRejectedValueOnce({ status: 503 });

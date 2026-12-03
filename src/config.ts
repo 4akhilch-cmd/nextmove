@@ -204,7 +204,9 @@ export const GOOGLE_CALENDAR = {
 
 /** Server-side API, Gemini, cache, rate-limit and sanitisation constants (SPEC sections 2, 3, 5, 7). */
 export const API = {
-  defaultModel: 'gemini-flash-latest',
+  geminiApiVersion: 'v1beta',
+  defaultModel: 'gemini-flash-lite-latest',
+  defaultFallbackModel: 'gemini-flash-lite-latest',
   defaultEmbedModel: 'gemini-embedding-001',
   maxBodyBytes: 16 * 1024,
   rateLimitMaxRequests: 20,

@@ -1,9 +1,10 @@
 /**
  * @module lib/gemini
  * Server-side Gemini client built on `@google/genai` (SPEC sections 2, 3 and 5).
- * Reads `GEMINI_API_KEY`, `GEMINI_MODEL` and `GEMINI_EMBED_MODEL` from
- * `process.env`, enforces a 10 s timeout, retries once on 429/503, and
- * validates every structured response with Zod.
+ * Pins `apiVersion: 'v1beta'`, reads `GEMINI_API_KEY`, `GEMINI_MODEL`,
+ * `GEMINI_FALLBACK_MODEL` and `GEMINI_EMBED_MODEL` from `process.env`, enforces
+ * a 10 s timeout, retries once on 429/503, falls back once to the fallback model
+ * on overload, and validates every structured response with Zod.
  */
 import {
   GoogleGenAI,
@@ -20,6 +21,7 @@ import { isSafeHttpsUrl, sanitiseModelText } from './sanitise';
 export interface GeminiEnvConfig {
   readonly apiKey: string | null;
   readonly model: string;
+  readonly fallbackModel: string;
   readonly embedModel: string;
   readonly aiConfigured: boolean;
 }
@@ -63,22 +65,27 @@ export function getGeminiConfig(
 ): GeminiEnvConfig {
   const apiKey = env['GEMINI_API_KEY']?.trim() ?? '';
   const rawModel = env['GEMINI_MODEL']?.trim() ?? '';
+  const rawFallback = env['GEMINI_FALLBACK_MODEL']?.trim() ?? '';
   const rawEmbed = env['GEMINI_EMBED_MODEL']?.trim() ?? '';
   const model = rawModel.length > 0 ? rawModel : API.defaultModel;
+  const fallbackModel = rawFallback.length > 0 ? rawFallback : API.defaultFallbackModel;
   const embedModel = rawEmbed.length > 0 ? rawEmbed : API.defaultEmbedModel;
   return {
     apiKey: apiKey.length > 0 ? apiKey : null,
     model,
+    fallbackModel,
     embedModel,
     aiConfigured: apiKey.length > 0,
   };
 }
 
-/** True when an error carries a retryable HTTP status (429 or 503). */
+/** True when an error carries a retryable overload status (429 or 503 UNAVAILABLE). */
 function isRetryableError(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null || !('status' in error)) return false;
   const retryable: readonly number[] = API.retryableStatuses;
-  return typeof error.status === 'number' && retryable.includes(error.status);
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    if (typeof error.status === 'number' && retryable.includes(error.status)) return true;
+  }
+  return error instanceof Error && /\b(429|503|UNAVAILABLE)\b/i.test(error.message);
 }
 
 /** Waits `ms` milliseconds. */
@@ -169,9 +176,27 @@ export function normaliseCosine(similarity: number): number {
 interface SdkCallContext {
   readonly ai: GoogleGenAI;
   readonly model: string;
+  readonly fallbackModel: string;
   readonly embedModel: string;
   readonly timeoutMs: number;
   readonly retryDelayMs: number;
+}
+
+/** Runs a generate call with single retry, then falls back once to `fallbackModel` on 429/503. */
+async function callGenerateWithFallback<T>(
+  ctx: SdkCallContext,
+  makeCall: (model: string, abortSignal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  try {
+    return await callWithRetry(
+      (signal) => makeCall(ctx.model, signal),
+      ctx.timeoutMs,
+      ctx.retryDelayMs,
+    );
+  } catch (error: unknown) {
+    if (!isRetryableError(error) || ctx.fallbackModel === ctx.model) throw error;
+    return withTimeout((signal) => makeCall(ctx.fallbackModel, signal), ctx.timeoutMs);
+  }
 }
 
 /** Runs a schema-constrained JSON generation call and validates the output with Zod. */
@@ -182,21 +207,18 @@ async function runJsonCall<T>(
   zodSchema: z.ZodType<T>,
   systemInstruction: string,
 ): Promise<T> {
-  const response = await callWithRetry(
-    (abortSignal) =>
-      ctx.ai.models.generateContent({
-        model: ctx.model,
-        contents: prompt,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          responseSchema,
-          temperature: API.temperature,
-          abortSignal,
-        },
-      }),
-    ctx.timeoutMs,
-    ctx.retryDelayMs,
+  const response = await callGenerateWithFallback(ctx, (model, abortSignal) =>
+    ctx.ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        systemInstruction,
+        responseMimeType: 'application/json',
+        responseSchema,
+        temperature: API.temperature,
+        abortSignal,
+      },
+    }),
   );
   const rawText = response.text?.trim();
   if (!rawText) throw new Error('Empty Gemini JSON response');
@@ -210,15 +232,12 @@ async function runGroundedCall(
   prompt: string,
   systemInstruction: string,
 ): Promise<GroundedSearchResult> {
-  const response = await callWithRetry(
-    (abortSignal) =>
-      ctx.ai.models.generateContent({
-        model: ctx.model,
-        contents: prompt,
-        config: { systemInstruction, tools: [{ googleSearch: {} }], abortSignal },
-      }),
-    ctx.timeoutMs,
-    ctx.retryDelayMs,
+  const response = await callGenerateWithFallback(ctx, (model, abortSignal) =>
+    ctx.ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: { systemInstruction, tools: [{ googleSearch: {} }], abortSignal },
+    }),
   );
   return {
     text: response.text?.trim() ?? '',
@@ -246,13 +265,14 @@ async function runEmbedCall(ctx: SdkCallContext, texts: readonly string[]): Prom
   return vectors;
 }
 
-/** Creates a typed Gemini client, or returns `null` when `GEMINI_API_KEY` is unset. */
+/** Creates a typed Gemini client pinned to `v1beta`, or returns `null` when key is unset. */
 export function createGeminiClient(options: GeminiClientOptions = {}): GeminiClient | null {
   const config = getGeminiConfig(options.env);
   if (config.apiKey === null) return null;
   const ctx: SdkCallContext = {
-    ai: new GoogleGenAI({ apiKey: config.apiKey }),
+    ai: new GoogleGenAI({ apiKey: config.apiKey, apiVersion: API.geminiApiVersion }),
     model: config.model,
+    fallbackModel: config.fallbackModel,
     embedModel: config.embedModel,
     timeoutMs: options.timeoutMs ?? API.geminiTimeoutMs,
     retryDelayMs: options.retryDelayMs ?? API.retryDelayMs,
