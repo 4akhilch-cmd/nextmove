@@ -3,8 +3,9 @@
  * Server-side Gemini client built on `@google/genai` (SPEC sections 2, 3 and 5).
  * Pins `apiVersion: 'v1beta'`, reads `GEMINI_API_KEY`, `GEMINI_MODEL`,
  * `GEMINI_FALLBACK_MODEL` and `GEMINI_EMBED_MODEL` from `process.env`, enforces
- * a 10 s timeout, retries once on 429/503, falls back once to the fallback model
- * on overload, and validates every structured response with Zod.
+ * a 10 s total budget, retries once on 429/503 (falling back once to the
+ * fallback model on overload), retries once on invalid JSON / Zod schema output
+ * within the same timeout budget, and provides safe structured fallback logging.
  */
 import {
   GoogleGenAI,
@@ -12,7 +13,7 @@ import {
   type GroundingChunk,
   type Schema,
 } from '@google/genai';
-import type { z } from 'zod';
+import { ZodError, type z } from 'zod';
 import { API } from '../config';
 import { SYSTEM_INSTRUCTION } from './prompts';
 import { isSafeHttpsUrl, sanitiseModelText } from './sanitise';
@@ -37,6 +38,10 @@ export interface GroundedSearchResult {
   readonly text: string;
   readonly sources: readonly GroundedSource[];
 }
+
+/** Safe, non-sensitive fallback reason emitted in structured server logs. */
+export type FallbackReason =
+  'no_key' | 'timeout' | `http_${number}` | 'parse' | 'schema' | 'unknown';
 
 /** Typed Gemini client interface used by all API handlers. */
 export interface GeminiClient {
@@ -79,6 +84,25 @@ export function getGeminiConfig(
   };
 }
 
+/** Classifies an AI failure into a safe, non-sensitive fallback reason tag. */
+export function classifyFallbackReason(error: unknown): FallbackReason {
+  if (error instanceof ZodError) return 'schema';
+  if (error instanceof SyntaxError) return 'parse';
+  if (typeof error === 'object' && error !== null && 'status' in error) {
+    const status = error.status;
+    if (typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599) {
+      return `http_${String(status)}` as `http_${number}`;
+    }
+  }
+  if (error instanceof Error && /timed out/i.test(error.message)) return 'timeout';
+  return 'unknown';
+}
+
+/** Emits one structured JSON warning on every fallback (never logs secrets, prompts or output). */
+export function logAiFallback(endpoint: string, reason: FallbackReason): void {
+  console.warn(JSON.stringify({ event: 'ai_fallback', endpoint, reason }));
+}
+
 /** True when an error carries a retryable overload status (429 or 503 UNAVAILABLE). */
 function isRetryableError(error: unknown): boolean {
   const retryable: readonly number[] = API.retryableStatuses;
@@ -88,11 +112,23 @@ function isRetryableError(error: unknown): boolean {
   return error instanceof Error && /\b(429|503|UNAVAILABLE)\b/i.test(error.message);
 }
 
+/** True when model output failed JSON parsing or Zod schema validation. */
+function isInvalidOutputError(error: unknown): boolean {
+  return error instanceof SyntaxError || error instanceof ZodError;
+}
+
 /** Waits `ms` milliseconds. */
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
+}
+
+/** Returns remaining milliseconds before `deadline`, throwing on expiry. */
+function remainingBudget(deadline: number): number {
+  const left = deadline - Date.now();
+  if (left <= 0) throw new Error('Gemini request timed out');
+  return left;
 }
 
 /** Runs an async SDK call with an AbortController and a hard timeout race. */
@@ -115,18 +151,19 @@ async function withTimeout<T>(
   }
 }
 
-/** Runs `operation` with timeout and at most one retry on 429/503 responses. */
+/** Runs `operation` within `deadline` with at most one retry on 429/503 responses. */
 async function callWithRetry<T>(
   operation: (signal: AbortSignal) => Promise<T>,
-  timeoutMs: number,
+  deadline: number,
   retryDelayMs: number,
 ): Promise<T> {
   try {
-    return await withTimeout(operation, timeoutMs);
+    return await withTimeout(operation, remainingBudget(deadline));
   } catch (error: unknown) {
     if (!isRetryableError(error)) throw error;
-    if (retryDelayMs > 0) await delay(retryDelayMs);
-    return withTimeout(operation, timeoutMs);
+    const waitMs = Math.min(retryDelayMs, Math.max(0, deadline - Date.now()));
+    if (waitMs > 0) await delay(waitMs);
+    return withTimeout(operation, remainingBudget(deadline));
   }
 }
 
@@ -182,32 +219,30 @@ interface SdkCallContext {
   readonly retryDelayMs: number;
 }
 
-/** Runs a generate call with single retry, then falls back once to `fallbackModel` on 429/503. */
+/** Runs a generate call within `deadline`, falling back once to `fallbackModel` on 429/503. */
 async function callGenerateWithFallback<T>(
   ctx: SdkCallContext,
+  deadline: number,
   makeCall: (model: string, abortSignal: AbortSignal) => Promise<T>,
 ): Promise<T> {
   try {
-    return await callWithRetry(
-      (signal) => makeCall(ctx.model, signal),
-      ctx.timeoutMs,
-      ctx.retryDelayMs,
-    );
+    return await callWithRetry((signal) => makeCall(ctx.model, signal), deadline, ctx.retryDelayMs);
   } catch (error: unknown) {
     if (!isRetryableError(error) || ctx.fallbackModel === ctx.model) throw error;
-    return withTimeout((signal) => makeCall(ctx.fallbackModel, signal), ctx.timeoutMs);
+    return withTimeout((signal) => makeCall(ctx.fallbackModel, signal), remainingBudget(deadline));
   }
 }
 
-/** Runs a schema-constrained JSON generation call and validates the output with Zod. */
-async function runJsonCall<T>(
+/** Executes one JSON generation attempt, parsing and validating strictly with Zod. */
+async function attemptJsonCall<T>(
   ctx: SdkCallContext,
   prompt: string,
   responseSchema: Schema,
   zodSchema: z.ZodType<T>,
   systemInstruction: string,
+  deadline: number,
 ): Promise<T> {
-  const response = await callGenerateWithFallback(ctx, (model, abortSignal) =>
+  const response = await callGenerateWithFallback(ctx, deadline, (model, abortSignal) =>
     ctx.ai.models.generateContent({
       model,
       contents: prompt,
@@ -221,9 +256,33 @@ async function runJsonCall<T>(
     }),
   );
   const rawText = response.text?.trim();
-  if (!rawText) throw new Error('Empty Gemini JSON response');
+  if (!rawText) throw new SyntaxError('Empty Gemini JSON response');
   const parsed: unknown = JSON.parse(rawText);
   return zodSchema.parse(parsed);
+}
+
+/** Runs schema-constrained JSON generation with one retry on parse/schema failure within budget. */
+async function runJsonCall<T>(
+  ctx: SdkCallContext,
+  prompt: string,
+  responseSchema: Schema,
+  zodSchema: z.ZodType<T>,
+  systemInstruction: string,
+): Promise<T> {
+  const deadline = Date.now() + ctx.timeoutMs;
+  try {
+    return await attemptJsonCall(
+      ctx,
+      prompt,
+      responseSchema,
+      zodSchema,
+      systemInstruction,
+      deadline,
+    );
+  } catch (error: unknown) {
+    if (!isInvalidOutputError(error)) throw error;
+    return attemptJsonCall(ctx, prompt, responseSchema, zodSchema, systemInstruction, deadline);
+  }
 }
 
 /** Runs a Google Search grounded call and extracts text plus verified HTTPS sources. */
@@ -232,7 +291,8 @@ async function runGroundedCall(
   prompt: string,
   systemInstruction: string,
 ): Promise<GroundedSearchResult> {
-  const response = await callGenerateWithFallback(ctx, (model, abortSignal) =>
+  const deadline = Date.now() + ctx.timeoutMs;
+  const response = await callGenerateWithFallback(ctx, deadline, (model, abortSignal) =>
     ctx.ai.models.generateContent({
       model,
       contents: prompt,
@@ -248,6 +308,7 @@ async function runGroundedCall(
 /** Embeds a list of texts and validates that every vector is present and non-empty. */
 async function runEmbedCall(ctx: SdkCallContext, texts: readonly string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
+  const deadline = Date.now() + ctx.timeoutMs;
   const response = await callWithRetry(
     (abortSignal) =>
       ctx.ai.models.embedContent({
@@ -255,7 +316,7 @@ async function runEmbedCall(ctx: SdkCallContext, texts: readonly string[]): Prom
         contents: [...texts],
         config: { abortSignal },
       }),
-    ctx.timeoutMs,
+    deadline,
     ctx.retryDelayMs,
   );
   const vectors = response.embeddings?.map((item) => item.values ?? []) ?? [];

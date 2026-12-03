@@ -7,7 +7,12 @@ import { API } from '../src/config';
 import { getRole, ROLES } from '../src/data';
 import type { Role } from '../src/data/schemas';
 import type { TtlLruCache } from '../src/lib/cache';
-import { createGeminiClient, type GeminiClient } from '../src/lib/gemini';
+import {
+  classifyFallbackReason,
+  createGeminiClient,
+  logAiFallback,
+  type GeminiClient,
+} from '../src/lib/gemini';
 import { createPostHandler, type ApiHandler, type SourcedResponse } from '../src/lib/http';
 import { buildExplainPrompt } from '../src/lib/prompts';
 import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
@@ -58,13 +63,23 @@ function buildFallback(role: Role, req: ExplainRequest): ExplainResponse {
   };
 }
 
+/** Logs a structured fallback warning and returns the deterministic explain fallback. */
+function fallbackWithLog(
+  role: Role,
+  req: ExplainRequest,
+  reason: Parameters<typeof logAiFallback>[1],
+): ExplainResponse {
+  logAiFallback('explain', reason);
+  return buildFallback(role, req);
+}
+
 /** Executes one `/api/explain` call with deterministic fallback. */
 async function executeExplain(
   input: ExplainRequest,
   client: GeminiClient | null,
 ): Promise<ExplainResponse> {
   const role = getRole(ROLES, input.roleId);
-  if (!client) return buildFallback(role, input);
+  if (!client) return fallbackWithLog(role, input, 'no_key');
   try {
     const prompt = buildExplainPrompt(role.title, input.gaps);
     const modelOut = await client.generateJson(
@@ -79,7 +94,7 @@ async function executeExplain(
       ]),
     );
     if (input.gaps.every((g) => !byId.get(g.skillId))) {
-      return buildFallback(role, input);
+      return fallbackWithLog(role, input, 'schema');
     }
     return {
       source: 'ai',
@@ -94,8 +109,8 @@ async function executeExplain(
         };
       }),
     };
-  } catch {
-    return buildFallback(role, input);
+  } catch (error: unknown) {
+    return fallbackWithLog(role, input, classifyFallbackReason(error));
   }
 }
 

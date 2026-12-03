@@ -11,7 +11,12 @@ import { scaleProjectMilestones } from '../src/core/planner';
 import { getRole, ROLES } from '../src/data';
 import type { Project, Role } from '../src/data/schemas';
 import type { TtlLruCache } from '../src/lib/cache';
-import { createGeminiClient, type GeminiClient } from '../src/lib/gemini';
+import {
+  classifyFallbackReason,
+  createGeminiClient,
+  logAiFallback,
+  type GeminiClient,
+} from '../src/lib/gemini';
 import { createPostHandler, type ApiHandler, type SourcedResponse } from '../src/lib/http';
 import { buildProjectsPrompt } from '../src/lib/prompts';
 import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
@@ -103,7 +108,10 @@ export function createProjectsHandler(deps: ProjectsHandlerDeps = {}): ApiHandle
     handler: async (input) => {
       const role = getRole(ROLES, input.roleId);
       const client = getClient();
-      if (!client) return buildFallback(role, input);
+      if (!client) {
+        logAiFallback('projects', 'no_key');
+        return buildFallback(role, input);
+      }
       try {
         const modelOut = await client.generateJson(
           buildProjectsPrompt(role, input),
@@ -111,8 +119,13 @@ export function createProjectsHandler(deps: ProjectsHandlerDeps = {}): ApiHandle
           ProjectsModelResponseSchema,
         );
         const projects = enforceProjectRules(role, input, modelOut.projects);
-        return projects ? { source: 'ai', projects } : buildFallback(role, input);
-      } catch {
+        if (!projects) {
+          logAiFallback('projects', 'schema');
+          return buildFallback(role, input);
+        }
+        return { source: 'ai', projects };
+      } catch (error: unknown) {
+        logAiFallback('projects', classifyFallbackReason(error));
         return buildFallback(role, input);
       }
     },

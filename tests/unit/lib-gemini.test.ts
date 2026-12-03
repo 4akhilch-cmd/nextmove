@@ -22,14 +22,16 @@ vi.mock('@google/genai', async (importOriginal) => {
 });
 
 import {
+  classifyFallbackReason,
   cosineSimilarity,
   createGeminiClient,
   extractGroundingSources,
   getGeminiConfig,
+  logAiFallback,
   normaliseCosine,
 } from '../../src/lib/gemini';
 
-describe('lib/gemini configuration and vector maths', () => {
+describe('lib/gemini configuration, fallback classification and vector maths', () => {
   it('reads env variables with defaults and detects missing/blank keys', () => {
     expect(getGeminiConfig({})).toEqual({
       apiKey: null,
@@ -54,6 +56,31 @@ describe('lib/gemini configuration and vector maths', () => {
       aiConfigured: true,
     });
     expect(createGeminiClient({ env: {} })).toBeNull();
+  });
+
+  it('classifies every failure kind into safe fallback reasons and logs only structured metadata', () => {
+    const schemaErr = z.strictObject({ a: z.string() }).safeParse({ a: 1 });
+    expect(schemaErr.success).toBe(false);
+    if (!schemaErr.success) {
+      expect(classifyFallbackReason(schemaErr.error)).toBe('schema');
+    }
+    expect(classifyFallbackReason(new SyntaxError('Unexpected token'))).toBe('parse');
+    expect(classifyFallbackReason({ status: 503, message: 'secret prompt leak' })).toBe('http_503');
+    expect(classifyFallbackReason({ status: 429 })).toBe('http_429');
+    expect(classifyFallbackReason(new Error('Gemini request timed out'))).toBe('timeout');
+    expect(classifyFallbackReason(new Error('network reset'))).toBe('unknown');
+    expect(classifyFallbackReason('weird')).toBe('unknown');
+
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      logAiFallback('explain', 'parse');
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy).toHaveBeenCalledWith(
+        JSON.stringify({ event: 'ai_fallback', endpoint: 'explain', reason: 'parse' }),
+      );
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 
   it('computes cosine similarity and normalised [0, 1] scores cleanly', () => {
@@ -136,6 +163,46 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
     expect(firstCallArgs.config.abortSignal).toBeInstanceOf(AbortSignal);
   });
 
+  it('retries once on invalid JSON or Zod schema failure within timeout budget', async () => {
+    const client = createGeminiClient({
+      env: { GEMINI_API_KEY: 'fake-key' },
+      timeoutMs: 500,
+      retryDelayMs: 0,
+    })!;
+
+    // Invalid JSON once -> valid JSON on retry -> succeeds
+    mockGenerateContent
+      .mockResolvedValueOnce({ text: '{broken json' })
+      .mockResolvedValueOnce({ text: JSON.stringify({ answer: 'recovered-json' }) });
+    expect(await client.generateJson('p', sampleSchema, sampleZod)).toEqual({
+      answer: 'recovered-json',
+    });
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+
+    // Schema mismatch once -> valid JSON on retry -> succeeds
+    mockGenerateContent
+      .mockResolvedValueOnce({ text: JSON.stringify({ wrong: 1 }) })
+      .mockResolvedValueOnce({ text: JSON.stringify({ answer: 'recovered-schema' }) });
+    expect(await client.generateJson('p', sampleSchema, sampleZod)).toEqual({
+      answer: 'recovered-schema',
+    });
+    expect(mockGenerateContent).toHaveBeenCalledTimes(4);
+
+    // Invalid JSON twice -> rejects with SyntaxError ('parse')
+    mockGenerateContent
+      .mockResolvedValueOnce({ text: '{bad-1' })
+      .mockResolvedValueOnce({ text: '{bad-2' });
+    await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow(SyntaxError);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(6);
+
+    // Schema failure twice -> rejects with ZodError ('schema')
+    mockGenerateContent
+      .mockResolvedValueOnce({ text: JSON.stringify({ wrong: 1 }) })
+      .mockResolvedValueOnce({ text: JSON.stringify({ wrong: 2 }) });
+    await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow(z.ZodError);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(8);
+  });
+
   it('falls back once to GEMINI_FALLBACK_MODEL when primary model stays overloaded (503/429)', async () => {
     const client = createGeminiClient({
       env: {
@@ -178,21 +245,15 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
     );
   });
 
-  it('rejects on malformed JSON, empty text, schema violation, non-retryable error, and timeout', async () => {
+  it('rejects on empty twice, non-retryable error, overload exhaustion, and timeout budget', async () => {
     const client = createGeminiClient({
       env: { GEMINI_API_KEY: 'fake-key' },
-      timeoutMs: 30,
+      timeoutMs: 40,
       retryDelayMs: 0,
     })!;
 
-    mockGenerateContent.mockResolvedValueOnce({ text: '{bad json' });
-    await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow();
-
-    mockGenerateContent.mockResolvedValueOnce({ text: '' });
+    mockGenerateContent.mockResolvedValueOnce({ text: '' }).mockResolvedValueOnce({ text: '' });
     await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow(/Empty/);
-
-    mockGenerateContent.mockResolvedValueOnce({ text: JSON.stringify({ wrong: 1 }) });
-    await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow();
 
     // Non-retryable 400 error and plain Error should not retry
     mockGenerateContent.mockRejectedValueOnce({ status: 400, message: 'Bad Request' });
@@ -203,7 +264,7 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
     await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow(
       /plain network/,
     );
-    expect(mockGenerateContent).toHaveBeenCalledTimes(5);
+    expect(mockGenerateContent).toHaveBeenCalledTimes(4);
 
     // 503 retries once and surfaces second failure when fallbackModel === model
     mockGenerateContent
@@ -216,6 +277,24 @@ describe('lib/gemini client calls (mocked @google/genai)', () => {
     // Timeout aborts cleanly
     mockGenerateContent.mockImplementationOnce(() => new Promise(() => undefined));
     await expect(client.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow(/timed out/);
+
+    // First call returns invalid JSON after consuming full timeout budget -> no second call
+    mockGenerateContent.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            resolve({ text: '{bad' });
+          }, 50);
+        }),
+    );
+    const tightClient = createGeminiClient({
+      env: { GEMINI_API_KEY: 'fake-key' },
+      timeoutMs: 30,
+      retryDelayMs: 0,
+    })!;
+    await expect(tightClient.generateJson('p', sampleSchema, sampleZod)).rejects.toThrow(
+      /timed out/,
+    );
 
     // Default options client
     const defaultClient = createGeminiClient({ env: { GEMINI_API_KEY: 'fake-key' } })!;

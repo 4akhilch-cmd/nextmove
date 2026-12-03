@@ -7,7 +7,12 @@
 import { API } from '../src/config';
 import { getRole, ROLES } from '../src/data';
 import type { TtlLruCache } from '../src/lib/cache';
-import { createGeminiClient, type GeminiClient } from '../src/lib/gemini';
+import {
+  classifyFallbackReason,
+  createGeminiClient,
+  logAiFallback,
+  type GeminiClient,
+} from '../src/lib/gemini';
 import { createPostHandler, type ApiHandler, type SourcedResponse } from '../src/lib/http';
 import { buildWeekPrompt } from '../src/lib/prompts';
 import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
@@ -69,7 +74,10 @@ export function createWeekHandler(deps: WeekHandlerDeps = {}): ApiHandler {
     handler: async (input) => {
       const role = getRole(ROLES, input.roleId);
       const client = getClient();
-      if (!client) return { source: 'fallback', tasks: input.tasks };
+      if (!client) {
+        logAiFallback('week', 'no_key');
+        return { source: 'fallback', tasks: input.tasks };
+      }
       try {
         const modelOut = await client.generateJson(
           buildWeekPrompt(role.title, input),
@@ -77,8 +85,13 @@ export function createWeekHandler(deps: WeekHandlerDeps = {}): ApiHandler {
           WeekModelResponseSchema,
         );
         const tasks = applyPolishedWording(input.tasks, modelOut.tasks);
-        return tasks ? { source: 'ai', tasks } : { source: 'fallback', tasks: input.tasks };
-      } catch {
+        if (!tasks) {
+          logAiFallback('week', 'schema');
+          return { source: 'fallback', tasks: input.tasks };
+        }
+        return { source: 'ai', tasks };
+      } catch (error: unknown) {
+        logAiFallback('week', classifyFallbackReason(error));
         return { source: 'fallback', tasks: input.tasks };
       }
     },

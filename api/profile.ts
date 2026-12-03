@@ -9,7 +9,12 @@ import { API } from '../src/config';
 import { getRole, ROLES } from '../src/data';
 import type { Role } from '../src/data/schemas';
 import type { TtlLruCache } from '../src/lib/cache';
-import { createGeminiClient, type GeminiClient } from '../src/lib/gemini';
+import {
+  classifyFallbackReason,
+  createGeminiClient,
+  logAiFallback,
+  type GeminiClient,
+} from '../src/lib/gemini';
 import { createPostHandler, type ApiHandler, type SourcedResponse } from '../src/lib/http';
 import { buildProfilePrompt } from '../src/lib/prompts';
 import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
@@ -105,7 +110,10 @@ export function createProfileHandler(deps: ProfileHandlerDeps = {}): ApiHandler 
     handler: async (input) => {
       const role = getRole(ROLES, input.roleId);
       const client = getClient();
-      if (!client) return buildFallback(role, input);
+      if (!client) {
+        logAiFallback('profile', 'no_key');
+        return buildFallback(role, input);
+      }
       try {
         const modelOut = await client.generateJson(
           buildProfilePrompt(role.title, input),
@@ -118,9 +126,13 @@ export function createProfileHandler(deps: ProfileHandlerDeps = {}): ApiHandler 
           API.maxLinkedInHeadlineChars,
         );
         const about = sanitiseModelText(modelOut.about, API.maxAboutChars);
-        if (!githubBio || !linkedinHeadline || !about) return buildFallback(role, input);
+        if (!githubBio || !linkedinHeadline || !about) {
+          logAiFallback('profile', 'schema');
+          return buildFallback(role, input);
+        }
         return { source: 'ai', githubBio, linkedinHeadline, about };
-      } catch {
+      } catch (error: unknown) {
+        logAiFallback('profile', classifyFallbackReason(error));
         return buildFallback(role, input);
       }
     },

@@ -16,8 +16,10 @@ import { getRole, OPPORTUNITIES, ROLES } from '../src/data';
 import type { Opportunity, Project, Role } from '../src/data/schemas';
 import { hashCacheKey, TtlLruCache } from '../src/lib/cache';
 import {
+  classifyFallbackReason,
   cosineSimilarity,
   createGeminiClient,
+  logAiFallback,
   normaliseCosine,
   type GeminiClient,
 } from '../src/lib/gemini';
@@ -191,6 +193,16 @@ function blendProjects(
     .map((entry) => entry.item);
 }
 
+/** Logs a structured fallback warning and returns rule-only rankings. */
+function ruleOnlyWithLog(
+  opps: readonly RankedOpportunity[],
+  projects: readonly RankedProject[],
+  reason: Parameters<typeof logAiFallback>[1],
+): MatchResponse {
+  logAiFallback('match', reason);
+  return ruleOnlyResponse(opps, projects);
+}
+
 /** Computes blended rankings for one validated `/api/match` request. */
 async function executeMatch(
   input: MatchRequest,
@@ -210,7 +222,7 @@ async function executeMatch(
     topGapIds: input.topGapIds ?? [],
     interests: input.interests,
   });
-  if (!client) return ruleOnlyResponse(opps, projects);
+  if (!client) return ruleOnlyWithLog(opps, projects, 'no_key');
   try {
     const texts = [
       buildStudentQueryText(role, input),
@@ -226,8 +238,8 @@ async function executeMatch(
       opportunities: blendOpportunities(opps, queryVec, oppVecs),
       projects: blendProjects(projects, queryVec, projVecs),
     };
-  } catch {
-    return ruleOnlyResponse(opps, projects);
+  } catch (error: unknown) {
+    return ruleOnlyWithLog(opps, projects, classifyFallbackReason(error));
   }
 }
 

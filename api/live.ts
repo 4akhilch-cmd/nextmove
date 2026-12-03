@@ -8,7 +8,13 @@
 import { API } from '../src/config';
 import { getRole, ROLES } from '../src/data';
 import type { TtlLruCache } from '../src/lib/cache';
-import { createGeminiClient, type GeminiClient, type GroundedSource } from '../src/lib/gemini';
+import {
+  classifyFallbackReason,
+  createGeminiClient,
+  logAiFallback,
+  type GeminiClient,
+  type GroundedSource,
+} from '../src/lib/gemini';
 import { createPostHandler, type ApiHandler, type SourcedResponse } from '../src/lib/http';
 import { buildLiveFormatPrompt, buildLiveSearchPrompt } from '../src/lib/prompts';
 import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
@@ -85,20 +91,31 @@ export function createLiveHandler(deps: LiveHandlerDeps = {}): ApiHandler {
     handler: async (input) => {
       const role = getRole(ROLES, input.roleId);
       const client = getClient();
-      if (!client) return FALLBACK_RESPONSE;
+      if (!client) {
+        logAiFallback('live', 'no_key');
+        return FALLBACK_RESPONSE;
+      }
       try {
         const grounded = await client.generateGroundedSearch(
           buildLiveSearchPrompt(role.title, input),
         );
-        if (!grounded.text || grounded.sources.length === 0) return FALLBACK_RESPONSE;
+        if (!grounded.text || grounded.sources.length === 0) {
+          logAiFallback('live', 'schema');
+          return FALLBACK_RESPONSE;
+        }
         const formatted = await client.generateJson(
           buildLiveFormatPrompt(grounded.text, grounded.sources),
           LIVE_GEMINI_SCHEMA,
           LiveModelResponseSchema,
         );
         const results = bindVerifiedSources(formatted.results, grounded.sources);
-        return results.length > 0 ? { source: 'ai', results } : FALLBACK_RESPONSE;
-      } catch {
+        if (results.length === 0) {
+          logAiFallback('live', 'schema');
+          return FALLBACK_RESPONSE;
+        }
+        return { source: 'ai', results };
+      } catch (error: unknown) {
+        logAiFallback('live', classifyFallbackReason(error));
         return FALLBACK_RESPONSE;
       }
     },

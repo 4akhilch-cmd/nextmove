@@ -7,7 +7,12 @@
 import { API } from '../src/config';
 import { STREAMS } from '../src/data';
 import type { TtlLruCache } from '../src/lib/cache';
-import { createGeminiClient, type GeminiClient } from '../src/lib/gemini';
+import {
+  classifyFallbackReason,
+  createGeminiClient,
+  logAiFallback,
+  type GeminiClient,
+} from '../src/lib/gemini';
 import { createPostHandler, type ApiHandler, type SourcedResponse } from '../src/lib/http';
 import { buildExplainStreamPrompt } from '../src/lib/prompts';
 import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
@@ -58,12 +63,21 @@ function buildFallback(req: ExplainStreamRequest): ExplainStreamResponse {
   };
 }
 
+/** Logs a structured fallback warning and returns the deterministic stream fallback. */
+function fallbackWithLog(
+  req: ExplainStreamRequest,
+  reason: Parameters<typeof logAiFallback>[1],
+): ExplainStreamResponse {
+  logAiFallback('explain-stream', reason);
+  return buildFallback(req);
+}
+
 /** Runs `/api/explain-stream` with Gemini and falls back cleanly on any failure. */
 async function executeExplainStream(
   input: ExplainStreamRequest,
   client: GeminiClient | null,
 ): Promise<ExplainStreamResponse> {
-  if (!client) return buildFallback(input);
+  if (!client) return fallbackWithLog(input, 'no_key');
   try {
     const modelOut = await client.generateJson(
       buildExplainStreamPrompt(input),
@@ -76,7 +90,9 @@ async function executeExplainStream(
         sanitiseModelText(e.why, API.maxStreamExplainChars),
       ]),
     );
-    if (input.streams.every((s) => !byId.get(s.streamId))) return buildFallback(input);
+    if (input.streams.every((s) => !byId.get(s.streamId))) {
+      return fallbackWithLog(input, 'schema');
+    }
     return {
       source: 'ai',
       explanations: input.streams.map((item) => {
@@ -90,8 +106,8 @@ async function executeExplainStream(
         };
       }),
     };
-  } catch {
-    return buildFallback(input);
+  } catch (error: unknown) {
+    return fallbackWithLog(input, classifyFallbackReason(error));
   }
 }
 
