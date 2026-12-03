@@ -67,7 +67,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'api/**/*.ts'],
     plugins: { jsdoc },
     rules: {
       'max-lines-per-function': [

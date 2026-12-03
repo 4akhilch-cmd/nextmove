@@ -18,7 +18,7 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       provider: 'v8',
-      include: ['src/core/**/*.ts', 'src/lib/**/*.ts', 'src/data/**/*.ts'],
+      include: ['src/core/**/*.ts', 'src/lib/**/*.ts', 'src/data/**/*.ts', 'api/**/*.ts'],
       reporter: ['text', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
       thresholds: {

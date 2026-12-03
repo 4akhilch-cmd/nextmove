@@ -20,6 +20,7 @@
     "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run e2e"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
