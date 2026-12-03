@@ -1,8 +1,9 @@
 /**
  * @module ui/views/profile
- * Screen 1: Profile. Student inputs (name, year, weekly hours, target role,
- * interests, optional self-ratings) and GitHub evidence lookup with clear
- * 404 / 403 / network error handling and a "Continue without GitHub" path.
+ * Screen 1 ("The Sketchbook"): Profile as a printed editorial form sheet.
+ * Stage picker renders as three Swiss label-maker tabs; field labels are printed
+ * mono; answers use crisp Inter Tight (never Kalam); validation errors appear in
+ * pen red beside each field; GitHub evidence sits on a taped index card.
  */
 import { el } from '../dom';
 import { renderButton, renderExternalLink } from '../components/button';
@@ -11,25 +12,27 @@ import { renderChip } from '../components/chip';
 import { renderChoiceGroup, renderTextField } from '../components/field';
 import { renderStepSection } from '../components/section';
 import { renderSkeleton } from '../components/skeleton';
+import { renderLabelTag } from '../components/sketch';
 import { renderErrorState } from '../components/states';
 import type { EvidenceSummaryVM, GitHubPanelVM, ProfileVM, SelfRatingVM } from '../types';
 
-/** Renders one stat tile inside the GitHub evidence summary. */
+/** Renders one printed stat block inside the taped GitHub evidence card. */
 function statTile(value: string | number, label: string): HTMLDivElement {
   return el(
     'div',
     { class: 'stat-tile' },
     el('span', { class: 'stat-value' }, String(value)),
-    el('span', { class: 'stat-label' }, label),
+    el('span', { class: 'stat-label mono' }, label),
   );
 }
 
-/** Renders the parsed GitHub evidence summary card. */
+/** Renders the parsed GitHub evidence summary as a taped proof card. */
 function renderEvidenceCard(ev: EvidenceSummaryVM): HTMLElement {
   const langs = ev.languages.map((l) => renderChip(`${l.name} · ${l.shareLabel}`, 'primary'));
   const topics = ev.topics.map((t) => renderChip(t, 'neutral'));
   return renderCard({
     variant: 'selected',
+    taped: true,
     children: [
       el(
         'div',
@@ -37,10 +40,11 @@ function renderEvidenceCard(ev: EvidenceSummaryVM): HTMLElement {
         el(
           'div',
           { class: 'stack' },
+          renderLabelTag('GitHub proof'),
           el('h3', undefined, `@${ev.login}`),
           el(
             'p',
-            { class: 'notation muted' },
+            { class: 'mono muted' },
             `Last push: ${ev.lastPushLabel}${ev.recorded ? ' · Recorded demo snapshot' : ''}`,
           ),
         ),
@@ -145,7 +149,7 @@ function renderSelfRatings(
   );
 }
 
-/** Renders the name and weekly-hours row of the profile form. */
+/** Renders the name and weekly-hours row of the printed form sheet. */
 function renderBasicsRow(vm: ProfileVM): HTMLDivElement {
   return el(
     'div',
@@ -175,17 +179,29 @@ function renderBasicsRow(vm: ProfileVM): HTMLDivElement {
   );
 }
 
-/** Renders the starting stage picker fieldset. */
+/** Renders the starting stage picker as three Swiss label-maker tabs. */
 function renderStageFieldset(vm: ProfileVM): HTMLFieldSetElement {
-  return renderChoiceGroup({
-    name: 'stage',
-    legend: 'Where are you right now?',
-    type: 'radio',
-    options: vm.stages,
-    selected: [vm.values.stage],
-    layout: 'tiles-compact',
-    required: true,
-  });
+  const tabs = vm.stages.map((opt) =>
+    el(
+      'label',
+      { class: 'stage-tab' },
+      el('input', {
+        type: 'radio',
+        name: 'stage',
+        value: opt.value,
+        checked: vm.values.stage === opt.value,
+        required: true,
+        class: 'stage-tab-input',
+      }),
+      el('span', { class: 'stage-tab-label' }, opt.label),
+    ),
+  );
+  return el(
+    'fieldset',
+    { class: 'fieldset' },
+    el('legend', { class: 'fieldset-legend' }, 'Where are you right now?'),
+    el('div', { class: 'stage-tabs' }, ...tabs),
+  );
 }
 
 /** Renders the stage, year, target role and interests fieldsets. */
@@ -225,11 +241,10 @@ function renderChoiceSections(vm: ProfileVM): readonly HTMLFieldSetElement[] {
   ];
 }
 
-/** Renders Screen 1 (Profile) form. */
-export function renderProfile(vm: ProfileVM): HTMLElement {
-  const submitLabel =
-    vm.values.stage === 'college' ? 'Check my skill gap' : 'Next: Discover your stream';
-  const nav = el(
+/** Renders the bottom back/submit row of the profile dossier form. */
+function renderProfileNav(stage: ProfileVM['values']['stage']): HTMLDivElement {
+  const submitLabel = stage === 'college' ? 'Check my skill gap' : 'Next: Discover your stream';
+  return el(
     'div',
     { class: 'step-nav' },
     renderButton({
@@ -245,14 +260,24 @@ export function renderProfile(vm: ProfileVM): HTMLElement {
       trailingIcon: 'arrow-right',
     }),
   );
+}
+
+/** Renders Screen 1 (Profile) as a printed editorial form page. */
+export function renderProfile(vm: ProfileVM): HTMLElement {
   const form = el(
     'form',
-    { class: 'profile-form', 'data-form': 'profile', novalidate: true },
+    { class: 'profile-form form-sheet', 'data-form': 'profile', novalidate: true },
+    el(
+      'div',
+      { class: 'form-sheet-head' },
+      renderLabelTag('Student dossier'),
+      el('span', { class: 'mono muted' }, 'Fill in print · rules grade, never guess'),
+    ),
     renderBasicsRow(vm),
     ...renderChoiceSections(vm),
     renderGitHubSection(vm),
     renderSelfRatings(vm.selfRatings, vm.ratingScale),
-    nav,
+    renderProfileNav(vm.values.stage),
   );
   return renderStepSection({
     step: 'profile',

@@ -1,37 +1,64 @@
 /**
  * @module ui/views/skill-gap
- * Screen 2: Skill gap. Displays the rules-computed readiness ring, Have/Partial/Missing
- * counts, top 3 weighted gaps with Gemini's "why this matters" line, and every role skill
- * with its meter, monospace evidence string and free learning resources.
+ * Screen 2 ("The Sketchbook"): Skill gap as a marked test paper.
+ * Readiness score is a big pen-red hand-circled teacher's mark (`47/100`)
+ * with full `role="progressbar"` semantics. Strong skills carry a blue-ink `✓`,
+ * partial ones `~`, and missing skills a red `✗` with a proof-caret fix.
  */
 import { el } from '../dom';
 import { renderButton, renderExternalLink } from '../components/button';
 import { renderCard } from '../components/card';
 import { renderChip, renderSourceChip } from '../components/chip';
 import { renderSkillMeter } from '../components/meter';
-import { renderProgressRing } from '../components/progress-ring';
 import { renderStepSection } from '../components/section';
 import { renderSkeleton } from '../components/skeleton';
+import { renderHandCircle, renderLabelTag, renderProofMark } from '../components/sketch';
 import { renderEmptyState, renderErrorState } from '../components/states';
 import type { GapVM, SkillGapVM, SkillRowVM } from '../types';
 
-/** Renders the readiness progress ring and Have / Partial / Missing totals. */
+/** Renders the big pen-red circled teacher's score (`47/100`) with progressbar ARIA. */
+function renderTeacherMark(percent: number): HTMLDivElement {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  return el(
+    'div',
+    {
+      class: 'teacher-mark hand-circle-wrap',
+      role: 'progressbar',
+      'aria-label': 'Ready',
+      'aria-valuemin': 0,
+      'aria-valuemax': 100,
+      'aria-valuenow': clamped,
+      'aria-valuetext': `${String(clamped)} out of 100 ready`,
+    },
+    renderHandCircle({ rx: 56, ry: 34, seed: 42, strokeWidth: 3 }),
+    el(
+      'span',
+      { class: 'teacher-mark-score hand', 'aria-hidden': 'true' },
+      `${String(clamped)}/100`,
+    ),
+    el('span', { class: 'teacher-mark-label mono', 'aria-hidden': 'true' }, 'Ready'),
+  );
+}
+
+/** Renders the marked test paper header with circled score and Have/Partial/Missing totals. */
 function renderReadinessSummary(vm: SkillGapVM): HTMLElement {
   const counts = el(
     'div',
     { class: 'cluster' },
-    renderChip(`Have: ${String(vm.counts.strong)}`, 'strong'),
-    renderChip(`Partial: ${String(vm.counts.partial)}`, 'partial'),
-    renderChip(`Missing: ${String(vm.counts.missing)}`, 'missing'),
+    renderChip(`✓ Have: ${String(vm.counts.strong)}`, 'strong'),
+    renderChip(`~ Partial: ${String(vm.counts.partial)}`, 'partial'),
+    renderChip(`✗ Missing: ${String(vm.counts.missing)}`, 'missing'),
   );
   return renderCard({
     tag: 'div',
+    taped: true,
     className: 'gap-summary',
     children: [
-      renderProgressRing(vm.readinessPercent, 'Ready'),
+      renderTeacherMark(vm.readinessPercent),
       el(
         'div',
         { class: 'gap-summary-copy' },
+        renderLabelTag('Marked paper'),
         el('h3', undefined, `${vm.roleTitle} readiness`),
         el('p', { class: 'muted' }, vm.readinessLabel),
         counts,
@@ -82,6 +109,7 @@ function renderTopGapCard(gap: GapVM): HTMLElement {
     el('li', undefined, renderExternalLink(l.label, l.href)),
   );
   return renderCard({
+    taped: 'top',
     children: [
       el(
         'div',
@@ -101,25 +129,50 @@ function renderTopGapCard(gap: GapVM): HTMLElement {
   });
 }
 
-/** Renders one row in the full skill breakdown list. */
+/** Renders the editorial margin grade mark (`✓` blue, `~` amber, `✗` pen red). */
+function renderPaperGradeMark(status: SkillRowVM['status']): HTMLSpanElement {
+  const symbol = status === 'strong' ? '✓' : status === 'partial' ? '~' : '✗';
+  return el(
+    'span',
+    { class: `paper-grade paper-grade--${status} hand`, 'aria-hidden': 'true' },
+    symbol,
+  );
+}
+
+/** Renders one row in the marked test paper skill breakdown. */
 function renderSkillRow(skill: SkillRowVM): HTMLLIElement {
   const links = skill.learn.map((l) => el('li', undefined, renderExternalLink(l.label, l.href)));
+  const firstLearn = skill.learn[0];
+  const caretFix =
+    skill.status === 'missing' && firstLearn
+      ? el(
+          'p',
+          { class: 'skill-caret-fix' },
+          renderProofMark('missing proof', `study ${firstLearn.label}`),
+        )
+      : null;
   return el(
     'li',
-    { class: 'skill-row' },
+    { class: `skill-row skill-row--${skill.status}` },
+    renderPaperGradeMark(skill.status),
     el(
       'div',
-      { class: 'skill-row-head' },
-      el('span', { class: 'skill-name' }, skill.name),
+      { class: 'skill-row-body' },
       el(
         'div',
-        { class: 'cluster' },
-        renderChip(`Weight ${String(skill.weight)}`, 'neutral'),
-        renderSkillMeter(skill.status),
+        { class: 'skill-row-head' },
+        el('span', { class: 'skill-name' }, skill.name),
+        el(
+          'div',
+          { class: 'cluster' },
+          renderChip(`Weight ${String(skill.weight)}`, 'neutral'),
+          renderSkillMeter(skill.status),
+        ),
       ),
+      el('p', { class: 'skill-evidence' }, skill.evidence),
+      caretFix,
+      links.length > 0 ? el('ul', { class: 'learn-links' }, ...links) : null,
     ),
-    el('p', { class: 'skill-evidence' }, skill.evidence),
-    links.length > 0 ? el('ul', { class: 'learn-links' }, ...links) : null,
   );
 }
 
@@ -145,12 +198,17 @@ function renderTopGapsBlock(topGaps: readonly GapVM[]): HTMLElement {
   );
 }
 
-/** Renders Screen 2 (Skill gap). */
+/** Renders Screen 2 (Skill gap) as a marked test paper. */
 export function renderSkillGap(vm: SkillGapVM): HTMLElement {
   const allSkillsBlock = el(
     'div',
-    { class: 'stack' },
-    el('h3', undefined, `All ${String(vm.skills.length)} role skills`),
+    { class: 'test-paper stack' },
+    el(
+      'div',
+      { class: 'card-header' },
+      el('h3', undefined, `All ${String(vm.skills.length)} role skills`),
+      el('span', { class: 'mono muted' }, 'Blue ✓ = strong · Red ✗ = missing + caret fix'),
+    ),
     el('ul', { class: 'skills-list' }, ...vm.skills.map(renderSkillRow)),
   );
   return renderStepSection({
