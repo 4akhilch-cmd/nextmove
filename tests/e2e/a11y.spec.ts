@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mockApiRoutes } from './mocks';
 
 const STEPS = [
-  { id: 'landing', heading: /Turn what you have built/i },
+  { id: 'landing', heading: /Class 10 is done/i },
   { id: 'profile', heading: /Tell NextMove where you are/i },
   { id: 'gap', heading: /Your skill gap/i },
   { id: 'projects', heading: /Build one/i },
