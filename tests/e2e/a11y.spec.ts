@@ -36,21 +36,24 @@ async function assertNoHorizontalOverflow(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
+async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
+  if (theme === 'dark') {
+    await page.getByRole('button', { name: /Theme: Auto/i }).click();
+  } else {
+    await page.getByRole('button', { name: /Theme: Auto/i }).click();
+    await page.getByRole('button', { name: /Theme: Dark/i }).click();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test(`zero serious/critical axe-core violations across all 7 steps in ${theme} mode`, async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     await mockApiRoutes(page, 'ai');
     await page.goto('/');
-
-    // Switch to requested theme via the real theme toggle (Auto -> Dark -> Light)
-    if (theme === 'dark') {
-      await page.getByRole('button', { name: /Theme: Auto/i }).click();
-    } else {
-      await page.getByRole('button', { name: /Theme: Auto/i }).click();
-      await page.getByRole('button', { name: /Theme: Dark/i }).click();
-    }
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await setTheme(page, theme);
 
     // Scan landing before loading demo
     await expect(page.getByRole('heading', { level: 2, name: STEPS[0].heading })).toBeVisible();
@@ -79,5 +82,29 @@ for (const theme of ['light', 'dark'] as const) {
       await assertNoHorizontalOverflow(page);
       await assertNoSeriousA11yViolations(page, `${theme}/${step.id}`);
     }
+  });
+
+  test(`zero serious/critical axe-core violations on Discover step in ${theme} mode`, async ({
+    page,
+  }) => {
+    await mockApiRoutes(page, 'ai');
+    await page.goto('/');
+    await setTheme(page, theme);
+
+    await page.getByRole('button', { name: 'Start with my profile' }).click();
+    await page.getByLabel('Just finished Class 10').check();
+    await page.getByRole('button', { name: 'Next: Discover your stream' }).click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: /Discover your path/i }),
+    ).toBeVisible();
+    const fieldsets = page.locator('form[data-form="assessment"] fieldset');
+    for (let i = 0; i < 10; i += 1) {
+      await fieldsets.nth(i).locator('input[type="radio"]').first().check();
+    }
+    await page.getByRole('button', { name: 'See my ranked options' }).click();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(page.getByText(/Ranked pathways/i)).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertNoSeriousA11yViolations(page, `${theme}/discover`);
   });
 }

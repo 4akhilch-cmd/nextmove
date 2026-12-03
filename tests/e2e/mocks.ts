@@ -37,6 +37,23 @@ export async function mockApiRoutes(page: Page, mode: MockApiMode = 'ai'): Promi
     });
   });
 
+  await page.route('**/api/explain-stream', async (route) => {
+    const req = route.request().postDataJSON() as {
+      streams: { streamId: string; name: string; fitPercent: number }[];
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        source,
+        explanations: req.streams.map((s) => ({
+          streamId: s.streamId,
+          why: `${s.name} fits your interests (${String(s.fitPercent)}% rule fit); review the trade-offs below.`,
+        })),
+      }),
+    });
+  });
+
   await page.route('**/api/projects', async (route) => {
     await route.fulfill({
       status: 200,

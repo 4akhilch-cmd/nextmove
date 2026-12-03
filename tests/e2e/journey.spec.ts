@@ -167,4 +167,39 @@ test.describe('NextMove end-to-end journeys', () => {
     ).toBeVisible();
     await expect(page.getByText('Imported your saved NextMove state.')).toBeVisible();
   });
+
+  test('Class 10 journey: stage picker -> 10-question assessment -> choose stream -> skill gap continues', async ({
+    page,
+  }) => {
+    await mockApiRoutes(page, 'ai');
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Start with my profile' }).click();
+
+    // Select Class 10 stage
+    await page.getByLabel('Just finished Class 10').check();
+    await page.getByRole('button', { name: 'Next: Discover your stream' }).click();
+
+    await expect(
+      page.getByRole('heading', { level: 2, name: /Discover your path/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/You are here: Class 10 completed/i)).toBeVisible();
+
+    // Answer all 10 assessment questions (hands-on + analytical mix)
+    const fieldsets = page.locator('form[data-form="assessment"] fieldset');
+    for (let i = 0; i < 10; i += 1) {
+      await fieldsets.nth(i).locator('input[type="radio"]').first().check();
+    }
+    await page.getByRole('button', { name: 'See my ranked options' }).click();
+
+    // Ranked options appear with fit %, honest trade-offs, and Gemini explanation
+    await expect(page.getByText(/Ranked pathways/i)).toBeVisible();
+    await expect(page.getByText(/% fit/).first()).toBeVisible();
+    await expect(page.getByText('Why this fits').first()).toBeVisible();
+
+    // Choose the top ranked stream -> carries into Skill gap and Projects
+    await page.getByRole('button', { name: 'Choose this path' }).first().click();
+    await expect(page.getByRole('heading', { level: 2, name: /Your skill gap/i })).toBeVisible();
+    await page.getByRole('button', { name: 'Next: Pick a project' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: /Build one/i })).toBeVisible();
+  });
 });
