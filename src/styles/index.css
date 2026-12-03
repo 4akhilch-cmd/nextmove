@@ -1,6 +1,7 @@
 /**
- * NextMove stylesheet entry point. Import once from src/main.ts.
+ * NextMove stylesheet entry point ("The Sketchbook"). Import once from src/main.ts.
  */
+@import './fonts.css';
 @import './tokens.css';
 @import './base.css';
 @import './components.css';

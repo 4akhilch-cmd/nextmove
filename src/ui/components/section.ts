@@ -1,12 +1,13 @@
 /**
  * @module ui/components/section
  * Guided step `<section>` wrapper with its own focusable `<h2>` (SPEC section 1 & 6),
- * opening-book move eyebrow (`Move 03 / 07`) and optional back/next navigation.
+ * editorial folio line (`§ 03 — Skill gap · p. 03`) and optional back/next navigation.
  */
 import { STEP_META, TOTAL_STEPS_LABEL } from '../constants';
 import { el, type DomChild } from '../dom';
 import type { StepId } from '../types';
 import { renderButton } from './button';
+import { renderFolio } from './sketch';
 
 /** Options for rendering a step `<section>`. */
 export interface StepSectionOptions {
@@ -52,7 +53,7 @@ export function renderStepSection(opts: StepSectionOptions): HTMLElement {
   const header = el(
     'header',
     { class: 'step-header' },
-    el('p', { class: 'step-eyebrow' }, `Move ${meta.num} / ${TOTAL_STEPS_LABEL} · ${meta.label}`),
+    renderFolio(meta.num, meta.label, `${meta.num}/${TOTAL_STEPS_LABEL}`),
     el('h2', { id: headingId, tabindex: '-1' }, opts.heading),
     opts.lead ? el('p', { class: 'step-lead' }, opts.lead) : null,
   );

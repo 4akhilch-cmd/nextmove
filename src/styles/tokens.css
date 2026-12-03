@@ -1,77 +1,95 @@
 /**
- * NextMove design tokens ("The Opening"). See docs/DESIGN.md.
- * Colours use light-dark(): the scheme follows prefers-color-scheme unless
+ * NextMove design tokens ("The Sketchbook"). See docs/DESIGN.md.
+ * Warm cream dot-grid notebook paper, Swiss Inter Tight headlines, IBM Plex Mono
+ * labels, Kalam handwriting for editorial annotations only, pen red for your
+ * route, blue ink for fits and secondary links, highlighter yellow on hover/focus.
+ * Colours use light-dark(): follows prefers-color-scheme unless
  * <html data-theme="light|dark"> overrides it via color-scheme.
  */
-
-@font-face {
-  font-family: 'Fraunces';
-  font-style: normal;
-  font-weight: 500 700;
-  font-display: swap;
-  src: url('/fonts/fraunces-latin-var.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 :root {
   color-scheme: light dark;
 
-  /* Colour: surfaces and text */
-  --color-bg: light-dark(#faf6ee, #111714);
-  --color-surface: light-dark(#ffffff, #19211d);
-  --color-sunken: light-dark(#f1ebdd, #0c110f);
-  --color-text: light-dark(#1a231f, #edf1ea);
-  --color-text-muted: light-dark(#4d5a53, #a7b4ac);
-  --color-border: light-dark(#ddd5c5, #2e3a34);
-  --color-border-strong: light-dark(#857d6c, #74837a);
+  /* ── Sketchbook core palette ─────────────────────────────────────────────── */
+  --paper: light-dark(#f3efe4, #171613);
+  --paper-sunken: light-dark(#e9e3d3, #22201b);
+  --paper-dot: light-dark(rgb(40 40 40 / 22%), rgb(243 239 228 / 14%));
+  --paper-vignette: light-dark(rgb(120 100 60 / 12%), rgb(0 0 0 / 35%));
+  --ink: light-dark(#111111, #f3efe4);
+  --on-ink: light-dark(#ffffff, #111111);
+  --graphite: light-dark(#2e2e2c, #d4cfc0);
+  --muted: light-dark(#55534c, #b4afa0);
+  --pen: light-dark(#d3261c, #ff7b70);
+  --pen-text: light-dark(#b81d14, #ff8e85);
+  --pen-on-ink: light-dark(#ff6b5e, #b81d14);
+  --on-pen: light-dark(#ffffff, #170a09);
+  --blue-ink: light-dark(#1e3ab8, #91abff);
+  --blue-ink-tint: light-dark(#e5eafb, #1d2542);
+  --highlighter: light-dark(#ffe14a, #5c4d09);
+  --highlighter-soft: light-dark(rgb(255 225 74 / 62%), rgb(255 225 74 / 24%));
+  --tape: light-dark(rgb(236 222 170 / 78%), rgb(210 194 140 / 34%));
+  --tape-shadow: light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 45%));
+  --card-shadow-color: light-dark(#111111, #050504);
+  --card-border-color: light-dark(#111111, #cfc8b5);
+  --rule-line: light-dark(rgb(17 17 17 / 22%), rgb(243 239 228 / 22%));
+  --margin-red: light-dark(rgb(211 38 28 / 42%), rgb(255 123 112 / 32%));
+  --live-dot: light-dark(#57e35a, #1d6b26);
 
-  /* Colour: brand */
-  --color-primary: light-dark(#1d5c46, #86cfa6);
-  --color-primary-hover: light-dark(#174a38, #a3dcbb);
-  --color-on-primary: light-dark(#ffffff, #0b1a12);
-  --color-primary-tint: light-dark(#e2efe7, #1e3a2d);
-  --color-accent: light-dark(#b4471b, #f2a271);
-  --color-accent-hover: light-dark(#983b16, #f6b892);
-  --color-on-accent: light-dark(#ffffff, #1f0e04);
-  --color-accent-tint: light-dark(#fbe7dc, #3d2618);
+  /* ── Semantic surface & status aliases (WCAG 2.2 AA in light and dark) ──── */
+  --color-bg: var(--paper);
+  --color-surface: var(--paper);
+  --color-sunken: var(--paper-sunken);
+  --color-text: var(--ink);
+  --color-text-muted: var(--muted);
+  --color-border: var(--rule-line);
+  --color-border-strong: var(--card-border-color);
 
-  /* Colour: skill status (always paired with a text label) */
-  --color-strong: light-dark(#22654a, #8bd5aa);
-  --color-strong-tint: light-dark(#e2efe7, #1e3a2d);
-  --color-partial: light-dark(#855400, #f1c46a);
-  --color-partial-tint: light-dark(#fbeed3, #3a2f15);
-  --color-missing: light-dark(#a3392a, #f59d8b);
-  --color-missing-tint: light-dark(#f9e1db, #40211b);
+  --color-primary: var(--ink);
+  --color-primary-hover: light-dark(#262624, #ffffff);
+  --color-on-primary: var(--on-ink);
+  --color-primary-tint: var(--blue-ink-tint);
 
-  /* Board motif */
-  --color-board: light-dark(rgb(29 92 70 / 6%), rgb(134 207 166 / 5%));
+  --color-accent: var(--pen-text);
+  --color-accent-hover: light-dark(#9c1710, #ff9e96);
+  --color-on-accent: var(--on-pen);
+  --color-accent-tint: light-dark(#fbe6e4, #3d1b19);
 
-  /* Focus */
-  --focus-ring: 3px solid var(--color-accent);
-  --focus-offset: 2px;
+  /* Skill / status tokens (always paired with explicit text marks) */
+  --color-strong: var(--blue-ink);
+  --color-strong-tint: var(--blue-ink-tint);
+  --color-partial: light-dark(#785000, #f2c95c);
+  --color-partial-tint: light-dark(#f8ecc6, #382e12);
+  --color-missing: var(--pen-text);
+  --color-missing-tint: light-dark(#fbe6e4, #3d1b19);
+
+  /* Focus (non-negotiable 3px pen-red ring with offset) */
+  --focus-ring: 3px solid var(--pen);
+  --focus-offset: 3px;
 
   /* Typography */
-  --font-display: 'Fraunces', georgia, 'Times New Roman', serif;
-  --font-body:
-    system-ui, -apple-system, 'Segoe UI', roboto, 'Noto Sans', 'Helvetica Neue', arial, sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Mono', 'Roboto Mono', menlo, consolas, monospace;
-  --text-xs: 0.8rem;
+  --font-display: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', menlo, consolas, monospace;
+  --font-hand: 'Kalam', cursive;
+  --font-serif: 'Instrument Serif', georgia, serif;
+
+  --text-xs: 0.78rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.563rem;
-  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.441rem);
-  --text-3xl: clamp(2.25rem, 1.6rem + 3vw, 3.815rem);
-  --leading-tight: 1.15;
-  --leading-snug: 1.35;
-  --leading-body: 1.6;
-  --weight-regular: 400;
+  --text-lg: 1.2rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.75rem, 1.35rem + 1.8vw, 2.55rem);
+  --text-3xl: clamp(2.4rem, 1.6rem + 3.6vw, 4.4rem);
+
+  --leading-tight: 1.04;
+  --leading-snug: 1.32;
+  --leading-body: 1.58;
+  --weight-regular: 500;
   --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-  --measure: 68ch;
+  --weight-semibold: 700;
+  --weight-bold: 800;
+  --weight-black: 900;
+  --measure: 66ch;
 
   /* Space (4 px base) */
   --space-1: 0.25rem;
@@ -83,40 +101,41 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* Radii: sharp editorial paper sheets, zero rounded cards */
+  --radius-none: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
   --radius-round: 999px;
 
-  /* Elevation */
-  /* light-dark() only takes colours, so shadows are built from colour tokens. */
-  --shadow-ink-soft: light-dark(rgb(26 35 31 / 6%), rgb(0 0 0 / 30%));
-  --shadow-ink: light-dark(rgb(26 35 31 / 9%), rgb(0 0 0 / 40%));
-  --shadow-ink-deep: light-dark(rgb(26 35 31 / 16%), rgb(0 0 0 / 55%));
-  --shadow-1: 0 1px 2px var(--shadow-ink-soft);
-  --shadow-2: 0 4px 12px var(--shadow-ink), 0 1px 3px var(--shadow-ink-soft);
-  --shadow-3: 0 12px 32px var(--shadow-ink-deep);
+  /* Elevation: flat offset editorial ink shadows */
+  --shadow-card: 8px 8px 0 var(--card-shadow-color);
+  --shadow-card-sm: 4px 4px 0 var(--card-shadow-color);
+  --shadow-card-pen: 8px 8px 0 var(--pen);
+  --shadow-1: 4px 4px 0 var(--card-shadow-color);
+  --shadow-2: 6px 6px 0 var(--card-shadow-color);
+  --shadow-3: 8px 8px 0 var(--card-shadow-color);
 
   /* Sizing */
   --target-min: 44px;
-  --content-max: 72rem;
-  --rail-width: 15rem;
-  --border-width: 1px;
-  --control-border: 1.5px solid var(--color-border-strong);
+  --content-max: 78rem;
+  --rail-width: 14.5rem;
+  --border-width: 2px;
+  --control-border: 2px solid var(--card-border-color);
 
   /* Motion */
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 420ms;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 650ms;
+  --duration-draw: 900ms;
   --duration-shimmer: 1.6s;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --hop-rise: 12px;
-  --hop-slide: 6px;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
 
   /* Layers */
-  --z-sticky: 10;
-  --z-toast: 50;
+  --z-paper: 0;
+  --z-page: 2;
+  --z-sticky: 20;
+  --z-toast: 60;
   --z-skip: 100;
 }
 
@@ -133,7 +152,6 @@
     --duration-fast: 0.01ms;
     --duration-base: 0.01ms;
     --duration-slow: 0.01ms;
-    --hop-rise: 0px;
-    --hop-slide: 0px;
+    --duration-draw: 0.01ms;
   }
 }

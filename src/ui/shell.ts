@@ -1,10 +1,11 @@
 /**
  * @module ui/shell
- * Top-level WCAG 2.2 AA application shell: skip link, single `<h1>` brand header
- * with AI status pill and theme toggle, stepper navigation landmark, `<main>`,
- * footer with state export/import, and polite toast live region.
+ * Top-level WCAG 2.2 AA application shell ("The Sketchbook"): skip link,
+ * single `<h1>` editorial brand header with AI label-maker badge and theme
+ * toggle, stepper navigation landmark, `<main>`, footer with JSON export/import,
+ * and polite toast live region.
  */
-import { NEXT_THEME, THEME_LABEL, UI_CONFIG } from './constants';
+import { NEXT_THEME, THEME_LABEL } from './constants';
 import { el } from './dom';
 import { renderButton } from './components/button';
 import { renderStatusPill } from './components/status-pill';
@@ -12,7 +13,7 @@ import { renderStepper } from './components/stepper';
 import { renderToastRegion } from './components/toast';
 import type { ShellVM } from './types';
 
-/** Renders the brand `<h1>` wordmark linking back to the opening screen. */
+/** Renders the Sketchbook `<h1>` brand mark (`↗ NextMove`) linking back to Start. */
 function renderBrand(): HTMLHeadingElement {
   return el(
     'h1',
@@ -20,14 +21,14 @@ function renderBrand(): HTMLHeadingElement {
     el(
       'a',
       { href: '#main', class: 'brand', 'data-action': 'navigate', 'data-step': 'landing' },
-      el('img', { src: '/icons/logo.svg', alt: '', width: 32, height: 32, class: 'brand-mark' }),
-      el('span', undefined, UI_CONFIG.appName),
+      el('span', { class: 'brand-mark', 'aria-hidden': 'true' }, '↗'),
+      el('span', undefined, 'Next', el('span', { class: 'brand-word-hand' }, 'Move')),
       el('span', { class: 'brand-tag' }, 'Career OS'),
     ),
   );
 }
 
-/** Renders the sticky top header with brand `<h1>`, AI pill and theme toggle. */
+/** Renders the sticky top header with brand `<h1>`, AI status tag and theme toggle. */
 function renderHeader(vm: ShellVM): HTMLElement {
   const nextLabel = THEME_LABEL[NEXT_THEME[vm.theme]];
   const themeBtn = renderButton({
@@ -73,7 +74,7 @@ function renderFooter(): HTMLElement {
     el(
       'div',
       { class: 'app-footer-inner' },
-      el('p', undefined, 'Rules decide, Gemini explains · Saved locally in your browser'),
+      el('p', { class: 'mono' }, 'Rules decide · Gemini explains · Saved locally in your browser'),
       actions,
     ),
   );
@@ -84,6 +85,7 @@ function renderFooter(): HTMLElement {
  * Guarantees landmarks (banner, navigation, main, contentinfo) and a single `<h1>`.
  */
 export function renderShell(vm: ShellVM, screenNode: HTMLElement): HTMLDivElement {
+  const bodyClass = vm.current === 'landing' ? 'app-body app-body--landing' : 'app-body';
   return el(
     'div',
     { class: 'app-shell' },
@@ -91,7 +93,7 @@ export function renderShell(vm: ShellVM, screenNode: HTMLElement): HTMLDivElemen
     renderHeader(vm),
     el(
       'div',
-      { class: 'app-body' },
+      { class: bodyClass },
       renderStepper(vm.steps),
       el('main', { id: 'main', class: 'app-main', tabindex: '-1' }, screenNode),
     ),
