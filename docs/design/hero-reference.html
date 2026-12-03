@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NextMove — direction 7c (sketchbook, editorial)</title>
+    <style>
+      /*FONTS*/
+      :root {
+        --paper: #f3efe4;
+        --ink: #111;
+        --graphite: #2e2e2c;
+        --pen: #d3261c;
+        --blue: #1e3ab8;
+        --rule: rgba(60, 100, 210, 0.2);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        color: var(--ink);
+        font-family: 'Inter Tight', system-ui, sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background: var(--paper);
+      }
+      .paper {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(1200px 700px at 50% 40%, transparent 60%, rgba(120, 100, 60, 0.12) 100%),
+          radial-gradient(circle, rgba(40, 40, 40, 0.22) 1px, transparent 1.4px) 0 0/24px 24px,
+          var(--paper);
+      }
+      .margin {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 58px;
+        width: 5px;
+        z-index: 0;
+        border-left: 1.5px solid rgba(211, 38, 28, 0.45);
+        border-right: 1.5px solid rgba(211, 38, 28, 0.3);
+      }
+      .holes {
+        position: fixed;
+        left: 18px;
+        top: 0;
+        bottom: 0;
+        z-index: 0;
+        width: 18px;
+        background: radial-gradient(circle at 9px 9px, rgba(0, 0, 0, 0.13) 0 8px, transparent 9px) 0
+          60px/18px 120px repeat-y;
+      }
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        opacity: 0.18;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='.75' numOctaves='3'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      }
+      .scribbles {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .scribbles span {
+        position: absolute;
+        white-space: nowrap;
+        font-family: Kalam, cursive;
+        color: var(--graphite);
+      }
+      .mono {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .hand {
+        font-family: Kalam, cursive;
+      }
+      .page {
+        position: relative;
+        z-index: 2;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 34px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 900;
+        font-size: 19px;
+        letter-spacing: -0.04em;
+      }
+      .logo .mk {
+        width: 28px;
+        height: 28px;
+        background: var(--pen);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 14px;
+      }
+      .logo span {
+        font-family: Kalam, cursive;
+        font-weight: 700;
+        font-size: 21px;
+        color: var(--pen);
+        letter-spacing: 0;
+        transform: rotate(-4deg);
+        display: inline-block;
+      }
+      nav {
+        display: flex;
+        gap: 28px;
+      }
+      nav a {
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .live {
+        background: var(--ink);
+        color: #fff;
+        padding: 7px 11px;
+      }
+      .live b {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background: #57e35a;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+      .title {
+        text-align: center;
+        margin-top: 3.4vh;
+        position: relative;
+      }
+      .eyebrow {
+        display: inline-block;
+        margin-bottom: 14px;
+        color: #55534c;
+      }
+      .l1,
+      .l2 {
+        font-weight: 900;
+        font-size: clamp(48px, 7vw, 118px);
+        letter-spacing: -0.065em;
+        line-height: 0.92;
+      }
+      .l2 .num {
+        position: relative;
+        display: inline-block;
+        padding: 0 0.12em;
+        color: #55534c;
+      }
+      .l2 .num .fix {
+        position: absolute;
+        left: 50%;
+        top: -0.38em;
+        transform: translateX(-50%) rotate(-6deg);
+        font-family: Kalam, cursive;
+        font-weight: 700;
+        font-size: 0.42em;
+        color: var(--pen);
+        letter-spacing: 0;
+        white-space: nowrap;
+        opacity: 0;
+        animation: fix 0.5s ease 1.6s forwards;
+      }
+      @keyframes fix {
+        to {
+          opacity: 1;
+        }
+      }
+      .strike {
+        stroke-dasharray: 120;
+        stroke-dashoffset: 120;
+        animation: strike 0.5s ease 1s forwards;
+      }
+      .strike.s2 {
+        animation-delay: 1.25s;
+      }
+      @keyframes strike {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .strike {
+          animation: none;
+          stroke-dashoffset: 0;
+        }
+        .l2 .num .fix,
+        .note.n1 {
+          animation: none;
+          opacity: 1;
+        }
+      }
+      .dateline {
+        position: absolute;
+        right: 34px;
+        top: 12px;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 11px;
+        color: #55534c;
+        display: flex;
+        gap: 18px;
+      }
+      .dateline-b {
+        font-family: Kalam, cursive;
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--blue);
+        border-bottom: 1px solid #55534c;
+        padding: 0 8px;
+        margin-left: 6px;
+      }
+      .tape {
+        position: absolute;
+        width: 96px;
+        height: 26px;
+        background: rgba(236, 222, 170, 0.75);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+        z-index: 3;
+      }
+      .tape.t1 {
+        left: -26px;
+        top: -12px;
+        transform: rotate(-24deg);
+      }
+      .tape.t2 {
+        right: -26px;
+        top: -10px;
+        transform: rotate(22deg);
+      }
+      .ring {
+        position: fixed;
+        z-index: 1;
+        pointer-events: none;
+        right: 6%;
+        bottom: 9%;
+        width: 170px;
+        height: 170px;
+        border-radius: 50%;
+        border: 9px solid rgba(140, 90, 40, 0.13);
+        box-shadow: inset 0 0 0 2px rgba(140, 90, 40, 0.08);
+        filter: blur(0.6px);
+        transform: rotate(12deg) scaleX(1.05);
+      }
+      .smudge {
+        position: fixed;
+        z-index: 1;
+        pointer-events: none;
+        left: 40%;
+        top: 60%;
+        width: 820px;
+        height: 130px;
+        transform: rotate(-9deg);
+        background: radial-gradient(closest-side, rgba(90, 90, 85, 0.1), transparent);
+        filter: blur(14px);
+      }
+      .postit {
+        position: absolute;
+        left: 92px;
+        top: -6px;
+        width: 170px;
+        padding: 14px 14px 16px;
+        background: #ffe873;
+        transform: rotate(-4deg);
+        box-shadow: 2px 10px 14px -6px rgba(0, 0, 0, 0.35);
+        font-family: Kalam, cursive;
+        color: #2e2e2c;
+        z-index: 3;
+      }
+      .postit::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: -9px;
+        width: 70px;
+        height: 20px;
+        transform: translateX(-50%) rotate(3deg);
+        background: rgba(236, 222, 170, 0.8);
+      }
+      .postit .k {
+        font-weight: 700;
+        font-size: 44px;
+        line-height: 0.9;
+        color: var(--pen);
+      }
+      .postit .t {
+        font-weight: 700;
+        font-size: 17px;
+        line-height: 1.1;
+      }
+      .postit small {
+        display: block;
+        font-size: 14px;
+        margin-top: 4px;
+        color: #55534c;
+      }
+      .ticker::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -11px;
+        height: 12px;
+        background: var(--ink);
+        clip-path: polygon(
+          0 100%,
+          0 40%,
+          2% 80%,
+          4% 20%,
+          6% 70%,
+          8% 30%,
+          10% 90%,
+          12% 10%,
+          14% 60%,
+          16% 30%,
+          18% 85%,
+          20% 20%,
+          22% 65%,
+          24% 35%,
+          26% 90%,
+          28% 15%,
+          30% 70%,
+          32% 40%,
+          34% 85%,
+          36% 25%,
+          38% 60%,
+          40% 10%,
+          42% 80%,
+          44% 35%,
+          46% 70%,
+          48% 20%,
+          50% 90%,
+          52% 30%,
+          54% 65%,
+          56% 15%,
+          58% 80%,
+          60% 40%,
+          62% 70%,
+          64% 10%,
+          66% 85%,
+          68% 30%,
+          70% 60%,
+          72% 20%,
+          74% 90%,
+          76% 35%,
+          78% 70%,
+          80% 15%,
+          82% 80%,
+          84% 40%,
+          86% 65%,
+          88% 20%,
+          90% 85%,
+          92% 30%,
+          94% 70%,
+          96% 15%,
+          98% 60%,
+          100% 30%,
+          100% 100%
+        );
+      }
+      .ticker {
+        overflow: visible;
+      }
+      .ticker > div {
+        overflow: hidden;
+      }
+      .tick {
+        display: inline-block;
+        width: 0.62em;
+        height: 0.62em;
+        vertical-align: -0.02em;
+        margin-left: 0.12em;
+      }
+      .tick path {
+        stroke-dasharray: 60;
+        stroke-dashoffset: 60;
+        animation: strike 0.5s ease 0.5s forwards;
+      }
+      .plane {
+        position: fixed;
+        z-index: 1;
+        left: 74px;
+        top: 118px;
+        width: 260px;
+        height: 120px;
+        pointer-events: none;
+        opacity: 0.75;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tick path {
+          animation: none;
+          stroke-dashoffset: 0;
+        }
+      }
+      .fn {
+        position: absolute;
+        right: -0.28em;
+        top: 0.05em;
+        font-size: 0.25em;
+        font-family: 'IBM Plex Mono', monospace;
+        font-weight: 600;
+        color: var(--pen);
+        letter-spacing: 0;
+      }
+      .foot {
+        position: absolute;
+        right: 34px;
+        bottom: 2px;
+        color: #55534c;
+        max-width: 420px;
+        text-align: right;
+      }
+      .foot b {
+        color: var(--pen);
+      }
+      .l2 .num svg {
+        position: absolute;
+        left: -8%;
+        top: -14%;
+        width: 116%;
+        height: 128%;
+        overflow: visible;
+      }
+      .note {
+        position: absolute;
+        font-family: Kalam, cursive;
+        font-weight: 700;
+        color: var(--pen);
+        font-size: 26px;
+        transform: rotate(-7deg);
+        white-space: nowrap;
+      }
+      .note.n1 {
+        right: 12%;
+        top: 86%;
+        font-size: 24px;
+        opacity: 0;
+        animation: fix 0.5s ease 2s forwards;
+      }
+      .stage {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1440/470;
+        margin-top: 0.5vh;
+      }
+      svg#g {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .dest {
+        position: absolute;
+        left: 71%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26%;
+        padding: 22px 24px;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+      }
+      .dest .mono {
+        color: var(--pen);
+      }
+      .dest h2 {
+        font-weight: 900;
+        font-size: clamp(30px, 2.8vw, 46px);
+        line-height: 0.92;
+        letter-spacing: -0.055em;
+        margin: 10px 0 2px;
+      }
+      .dest .hand {
+        color: var(--pen);
+        font-weight: 700;
+        font-size: clamp(20px, 1.8vw, 28px);
+        transform: rotate(-3deg);
+        display: inline-block;
+        margin-bottom: 8px;
+      }
+      .dest p {
+        color: #45433d;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .dest .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+        margin-top: 18px;
+      }
+      .dest button {
+        background: var(--ink);
+        color: #fff;
+        border: 0;
+        padding: 14px 18px;
+        font:
+          800 14px 'Inter Tight',
+          system-ui,
+          sans-serif;
+        cursor: pointer;
+        white-space: nowrap;
+        display: flex;
+        gap: 14px;
+      }
+      .dest button span {
+        color: #ff6b5e;
+      }
+      .dest a {
+        white-space: nowrap;
+        color: var(--blue);
+        font-family: Kalam, cursive;
+        font-weight: 700;
+        font-size: 17px;
+        text-underline-offset: 5px;
+      }
+      .cap {
+        position: absolute;
+        border-top: 2px solid var(--ink);
+        padding-top: 8px;
+        width: 210px;
+        color: #45433d;
+      }
+      .cap .k {
+        font-weight: 900;
+        font-size: 40px;
+        line-height: 1;
+        letter-spacing: -0.05em;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+      .cap.a {
+        left: 34px;
+        top: 0;
+      }
+      .cap.b {
+        left: 34px;
+        bottom: 0;
+      }
+      .ticker {
+        position: relative;
+        z-index: 2;
+        margin-top: 2vh;
+        background: var(--ink);
+        color: #fff;
+        overflow: hidden;
+        white-space: nowrap;
+        padding: 12px 0;
+      }
+      .ticker div {
+        display: inline-block;
+        animation: tk 45s linear infinite;
+      }
+      .ticker span {
+        margin: 0 24px;
+      }
+      .ticker em {
+        color: #ff6b5e;
+        font-style: normal;
+      }
+      @keyframes tk {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ticker div {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="paper"></div>
+    <div class="scribbles" aria-hidden="true">
+      <span
+        style="
+          left: 8%;
+          top: 17%;
+          font-size: 64px;
+          opacity: 0.22;
+          transform: rotate(-8deg);
+          filter: blur(1.2px);
+        "
+        >IIT??</span
+      >
+      <span
+        style="
+          left: 66%;
+          top: 13%;
+          font-size: 40px;
+          opacity: 0.25;
+          transform: rotate(5deg);
+          filter: blur(0.8px);
+        "
+        >relax man.</span
+      >
+      <span
+        style="
+          left: 85%;
+          top: 24%;
+          font-size: 54px;
+          opacity: 0.2;
+          transform: rotate(-6deg);
+          filter: blur(1.5px);
+        "
+        >NEET?</span
+      >
+      <span
+        style="
+          left: 34%;
+          top: 89%;
+          font-size: 46px;
+          opacity: 0.2;
+          transform: rotate(4deg);
+          filter: blur(1.2px);
+        "
+        >abroad??</span
+      >
+      <span
+        style="
+          left: 70%;
+          top: 87%;
+          font-size: 30px;
+          opacity: 0.18;
+          transform: rotate(-3deg);
+          filter: blur(1px);
+        "
+        >what will relatives say</span
+      >
+      <span
+        style="
+          left: 9%;
+          top: 92%;
+          font-size: 28px;
+          opacity: 0.17;
+          transform: rotate(2deg);
+          filter: blur(1.4px);
+        "
+        >Sharma ji's son → MPC</span
+      >
+      <span
+        style="
+          left: 86%;
+          top: 62%;
+          font-size: 26px;
+          opacity: 0.16;
+          transform: rotate(-9deg);
+          filter: blur(1.6px);
+        "
+        >engg or medicine??</span
+      >
+      <span
+        style="
+          left: 25%;
+          top: 8%;
+          font-size: 26px;
+          opacity: 0.16;
+          transform: rotate(3deg);
+          filter: blur(1.8px);
+        "
+        >is arts a real career?</span
+      >
+    </div>
+    <div class="smudge"></div>
+    <div class="grain"></div>
+    <div class="page">
+      <header>
+        <div class="logo">
+          <div class="mk">↗</div>
+          Next<span>Move</span>
+        </div>
+        <nav>
+          <a href="#">Discover</a><a href="#">Skill gap</a><a href="#">Projects</a
+          ><a href="#">Opportunities</a><a href="#">This week</a>
+        </nav>
+        <div class="mono live"><b></b>Gemini · live</div>
+      </header>
+      <div class="title">
+        <div class="dateline">§ 01 — The fork after Class 10 &nbsp;·&nbsp; p. 10</div>
+        <div class="mono eyebrow">The Career OS for Indian students</div>
+        <div class="l1">
+          Class 10 is done.<svg class="tick" viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M4,22 L15,33 L37,5"
+              fill="none"
+              stroke="#D3261C"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <div class="l2">
+          Now,
+          <span class="num"
+            ><sup class="fn">1</sup>1,000<svg
+              viewBox="0 0 100 60"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                class="strike"
+                d="M2,40 C30,30 60,26 98,18"
+                fill="none"
+                stroke="#D3261C"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+              />
+              <path
+                class="strike s2"
+                d="M4,47 C34,38 66,33 96,26"
+                fill="none"
+                stroke="#D3261C"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+                opacity=".75"
+              /></svg
+            ><span class="fix">‸ your one</span></span
+          >
+          roads.
+        </div>
+        <div class="note n1">stet the rest.</div>
+      </div>
+      <section class="stage">
+        <svg
+          id="g"
+          viewBox="0 0 1440 470"
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label="A notebook page: School and Boards lead to Class 10, then a mess of pencilled career options; one red-pen route is circled through to your next move"
+        ></svg>
+        <div class="cap a mono">
+          <div class="k">12</div>
+          streams open after class 10
+        </div>
+        <div class="cap b mono">
+          <div class="k">104</div>
+          options on this page — hover to highlight
+        </div>
+        <div class="foot mono">
+          <b>1</b> A rough count. We stopped writing at 104. The point stands.
+        </div>
+        <aside class="dest">
+          <span class="tape t1"></span><span class="tape t2"></span>
+          <div class="mono">↳ Confusion is normal</div>
+          <h2>Pick your next move.</h2>
+          <div class="hand">not your whole life.</div>
+          <p>
+            NextMove reads who you are and what you've built, circles one clear route through the
+            mess, and re-plans with you every week.
+          </p>
+          <div class="row">
+            <button>Find my next move <span>→</span></button><a href="#">try the demo student</a>
+          </div>
+        </aside>
+      </section>
+      <div class="ticker mono">
+        <div>
+          <span>MPC → B.Tech → <em>Backend dev</em></span
+          ><span>BiPC → Pharmacy → <em>Clinical research</em></span
+          ><span>MEC → CA → <em>Audit</em></span
+          ><span>Polytechnic → ECET → <em>B.Tech lateral</em></span
+          ><span>Design → B.Des → <em>UI/UX</em></span
+          ><span>Sports → Academy → <em>Coaching</em></span
+          ><span>ITI → Apprentice → <em>Trades</em></span
+          ><span>HEC → Journalism → <em>Media</em></span>
+          <span>MPC → B.Tech → <em>Backend dev</em></span
+          ><span>BiPC → Pharmacy → <em>Clinical research</em></span
+          ><span>MEC → CA → <em>Audit</em></span
+          ><span>Polytechnic → ECET → <em>B.Tech lateral</em></span
+          ><span>Design → B.Des → <em>UI/UX</em></span
+          ><span>Sports → Academy → <em>Coaching</em></span
+          ><span>ITI → Apprentice → <em>Trades</em></span
+          ><span>HEC → Journalism → <em>Media</em></span>
+        </div>
+      </div>
+    </div>
+    <script>
+      const svg = document.getElementById('g'),
+        NS = 'http://www.w3.org/2000/svg';
+      const W = 1440,
+        H = 470,
+        INK = '#111',
+        GR = '#2E2E2C',
+        PEN = '#D3261C',
+        BLUE = '#1E3AB8';
+      function el(t, a, p) {
+        const e = document.createElementNS(NS, t);
+        for (const k in a) e.setAttribute(k, a[k]);
+        (p || svg).appendChild(e);
+        return e;
+      }
+      function txt(x, y, s, a, p) {
+        const t = el('text', Object.assign({ x, y }, a), p);
+        t.textContent = s;
+        return t;
+      }
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const defs = el('defs', {});
+      [0.5, 1.1, 2].forEach((b, i) => {
+        const f = el(
+          'filter',
+          { id: 's' + (i + 1), x: '-30%', y: '-30%', width: '160%', height: '160%' },
+          defs,
+        );
+        el('feGaussianBlur', { stdDeviation: b }, f);
+      });
+      const rough = el('filter', { id: 'rough' }, defs);
+      el(
+        'feTurbulence',
+        { type: 'fractalNoise', baseFrequency: 0.04, numOctaves: 2, result: 'n' },
+        rough,
+      );
+      el('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 3 }, rough);
+      const O = { x: 180, y: 235 };
+      // printed timeline
+      el('path', { d: `M84,${O.y}H${O.x}`, stroke: INK, 'stroke-width': 3 });
+      // hand-drawn helpers
+      function wobble(pts, j) {
+        let d = `M${pts[0].x},${pts[0].y}`;
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1],
+            b = pts[i],
+            mx = (a.x + b.x) / 2 + (rnd() - 0.5) * j;
+          d += ` C${mx},${a.y + (rnd() - 0.5) * j} ${mx},${b.y + (rnd() - 0.5) * j} ${b.x},${b.y}`;
+        }
+        return d;
+      }
+      function loop(cx, cy, rx, ry, col, w, p) {
+        let d = '';
+        const n = 40,
+          start = rnd() * 6;
+        for (let i = 0; i <= n + 6; i++) {
+          const t = start + (i / n) * Math.PI * 2,
+            k = 1 + (rnd() - 0.5) * 0.08 + (i > n ? 0.06 : 0);
+          d +=
+            (i ? 'L' : 'M') +
+            (cx + Math.cos(t) * rx * k).toFixed(1) +
+            ',' +
+            (cy + Math.sin(t) * ry * k).toFixed(1);
+        }
+        return el(
+          'path',
+          {
+            d,
+            fill: 'none',
+            stroke: col,
+            'stroke-width': w,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          },
+          p,
+        );
+      }
+      // the pencil mess
+      const WORDS = [
+        'MPC',
+        'BiPC',
+        'MEC',
+        'CEC',
+        'HEC',
+        'Polytechnic',
+        'ITI',
+        'Sports',
+        'Fine arts',
+        'Design',
+        'Defence',
+        'Vocational',
+        'NEET',
+        'JEE',
+        'EAMCET',
+        'CLAT',
+        'NDA',
+        'CA',
+        'CS',
+        'CMA',
+        'B.Sc',
+        'B.Com',
+        'BBA',
+        'BA',
+        'B.Arch',
+        'B.Des',
+        'B.Pharm',
+        'MBBS',
+        'BDS',
+        'Nursing',
+        'Physio',
+        'Agri B.Sc',
+        'Vet science',
+        'Law',
+        'Journalism',
+        'Psychology',
+        'Economics',
+        'Civil services',
+        'Banking',
+        'Actuary',
+        'Data science',
+        'AI / ML',
+        'Cybersecurity',
+        'Cloud',
+        'Game dev',
+        'Animation',
+        'UI / UX',
+        'Film',
+        'Music',
+        'Photography',
+        'Fashion',
+        'Hotel mgmt',
+        'Aviation',
+        'Pilot',
+        'Merchant navy',
+        'Army',
+        'Navy',
+        'Air Force',
+        'Coaching',
+        'Sports science',
+        'Teaching',
+        'Research',
+        'Startup',
+        'Abroad?',
+        'Diploma',
+        'ECET',
+        'Apprentice',
+        'Electrician',
+        'Chef',
+        'Content creator',
+        'Product mgr',
+        'Marketing',
+        'Architecture',
+        'Interior design',
+        'Biotech',
+        'Forensics',
+        'Statistics',
+        'Robotics',
+        'Embedded',
+        'DevOps',
+        'Frontend',
+        'Mobile dev',
+        'Govt job',
+        'Railways',
+        'SSC',
+        'Police',
+        'Social work',
+        'History',
+        'Event mgmt',
+        'Logistics',
+        'Stock market',
+        'Lab tech',
+        'Radiology',
+        'Dietitian',
+        'Esports',
+        'YouTuber??',
+      ];
+      const ROUTE = [
+        { x: 380, y: 140, l: 'MPC', tag: '01 · STREAM' },
+        { x: 600, y: 104, l: 'B.Tech CSE', tag: '02 · DEGREE' },
+        { x: 820, y: 196, l: 'Backend dev', tag: '03 · ROLE · 47% READY' },
+      ];
+      const FIT = [
+        { x: 430, y: 300, l: 'MEC', f: 68 },
+        { x: 520, y: 380, l: 'Design', f: 61 },
+        { x: 460, y: 226, l: 'Polytechnic', f: 57 },
+      ];
+      const busy = [...ROUTE, ...FIT];
+      const lines = el('g', {}),
+        mess = el('g', {});
+      const FL = ['url(#s3)', 'url(#s2)', 'url(#s1)', 'none'],
+        OP = [0.35, 0.5, 0.7, 0.9],
+        WORDSG = [];
+      WORDS.forEach((w) => {
+        let x,
+          y,
+          tries = 0;
+        do {
+          x = 250 + Math.pow(rnd(), 0.8) * 700;
+          const spread = 50 + (x - 220) * 0.42;
+          y = O.y + (rnd() - 0.5) * 2 * spread;
+          tries++;
+        } while (
+          tries < 30 &&
+          (y < 16 ||
+            y > H - 12 ||
+            busy.some((b) => Math.abs(b.x - x) < 95 && Math.abs(b.y - y) < 28))
+        );
+        const depth = Math.floor(rnd() * 4),
+          far = x > 800,
+          de = far ? Math.min(depth, 1) : depth;
+        const size = [24, 19, 16, 15][depth],
+          rot = ((rnd() - 0.5) * 14).toFixed(1);
+        if (rnd() < 0.45)
+          el(
+            'path',
+            {
+              d: wobble([O, { x: x - 4, y }], 18),
+              fill: 'none',
+              stroke: GR,
+              'stroke-opacity': far ? 0.08 : 0.18,
+              'stroke-width': 0.8,
+            },
+            lines,
+          );
+        const g = el(
+          'g',
+          { transform: `rotate(${rot} ${x} ${y})`, filter: FL[de], opacity: OP[de] },
+          mess,
+        );
+        const hl = el(
+          'rect',
+          {
+            x: x - 4,
+            y: y - size * 0.55,
+            width: w.length * size * 0.5 + 10,
+            height: size * 0.95,
+            fill: '#FFE14A',
+            opacity: 0,
+            rx: 2,
+          },
+          g,
+        );
+        hl.style.mixBlendMode = 'multiply';
+        WORDSG.push({ g, hl, x, y, de });
+        const t = txt(
+          x,
+          y + 5,
+          w,
+          { 'font-family': 'Kalam', 'font-weight': 300, 'font-size': size, fill: GR },
+          g,
+        );
+        if (rnd() < 0.22) {
+          const len = w.length * size * 0.48;
+          el(
+            'path',
+            {
+              d: `M${x - 3},${y}C${x + len * 0.3},${y - 3} ${x + len * 0.6},${y + 3} ${x + len + 4},${y - 1}`,
+              stroke: GR,
+              'stroke-width': 1.4,
+              fill: 'none',
+            },
+            g,
+          );
+        }
+      });
+      // blue-ink ticks on good fits
+      FIT.forEach((n) => {
+        const w = n.l.length * 9;
+        txt(n.x, n.y + 6, n.l, {
+          'font-family': 'Kalam',
+          'font-weight': 700,
+          'font-size': 19,
+          fill: BLUE,
+        });
+        el('path', {
+          d: `M${n.x + w + 10},${n.y}l6,7l12,-16`,
+          fill: 'none',
+          stroke: BLUE,
+          'stroke-width': 2.4,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+        });
+        txt(n.x + w + 34, n.y + 6, n.f + '% fit', {
+          'font-family': 'Kalam',
+          'font-weight': 700,
+          'font-size': 16,
+          fill: BLUE,
+        });
+      });
+      // red ballpoint route, gone over twice
+      const END = { x: 1000, y: O.y };
+      const pts = [O, ...ROUTE, END];
+      seed = 99;
+      const d1 = wobble(pts, 10);
+      seed = 101;
+      const d2 = wobble(pts, 14);
+      el('path', {
+        d: d2,
+        fill: 'none',
+        stroke: PEN,
+        'stroke-width': 1.6,
+        'stroke-opacity': 0.55,
+        'stroke-linecap': 'round',
+      });
+      const path = el('path', {
+        d: d1,
+        fill: 'none',
+        stroke: PEN,
+        'stroke-width': 3,
+        'stroke-linecap': 'round',
+      });
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      path.style.transition = 'stroke-dashoffset 2.4s cubic-bezier(.6,.1,.2,1)';
+      setTimeout(() => (path.style.strokeDashoffset = 0), 400);
+
+      // opening light beam: school -> route -> card, then gone
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const bd = d1.replace(/^M[^C]*/, `M84,${O.y} L${O.x},${O.y} `);
+        const bf = el(
+          'filter',
+          { id: 'beamglow', x: '-50%', y: '-50%', width: '200%', height: '200%' },
+          defs,
+        );
+        el('feGaussianBlur', { stdDeviation: 6 }, bf);
+        const halo = el('path', {
+          d: bd,
+          fill: 'none',
+          stroke: '#FFD84A',
+          'stroke-width': 22,
+          'stroke-linecap': 'round',
+          filter: 'url(#beamglow)',
+          opacity: 0.85,
+        });
+        const core = el('path', {
+          d: bd,
+          fill: 'none',
+          stroke: '#FFFDF2',
+          'stroke-width': 4,
+          'stroke-linecap': 'round',
+        });
+        halo.style.mixBlendMode = 'multiply';
+        const L = core.getTotalLength(),
+          T = 140;
+        [halo, core].forEach((p) => {
+          p.style.strokeDasharray = `${T} ${L + T}`;
+          p.style.strokeDashoffset = T;
+        });
+        const dur = 1700,
+          delay = 250;
+        let t0 = null;
+        const card = document.querySelector('.dest');
+        function step(ts) {
+          if (t0 === null) t0 = ts;
+          const k = Math.min((ts - t0) / dur, 1),
+            e = 1 - Math.pow(1 - k, 3);
+          const off = T - e * (L + T);
+          [halo, core].forEach((p) => (p.style.strokeDashoffset = off));
+          if (k < 1) requestAnimationFrame(step);
+          else {
+            card.animate(
+              [
+                { boxShadow: '8px 8px 0 #111, 0 0 0 0 rgba(255,216,74,.9)' },
+                { boxShadow: '8px 8px 0 #111, 0 0 0 26px rgba(255,216,74,0)' },
+              ],
+              { duration: 700, easing: 'ease-out' },
+            );
+            [halo, core].forEach((p) =>
+              p.animate([{ opacity: p.getAttribute('opacity') || 1 }, { opacity: 0 }], {
+                duration: 400,
+                fill: 'forwards',
+              }),
+            );
+          }
+        }
+        setTimeout(() => requestAnimationFrame(step), delay);
+      })();
+      el('path', {
+        d: `M${END.x - 16},${END.y - 10}L${END.x},${END.y}L${END.x - 16},${END.y + 10}`,
+        fill: 'none',
+        stroke: PEN,
+        'stroke-width': 3,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      });
+      // printed label-maker tags, circled in pen
+      ROUTE.forEach((n) => {
+        const lw = n.l.length * 10.3 + 20;
+        el('rect', { x: n.x - lw / 2, y: n.y - 46, width: lw, height: 26, fill: INK });
+        txt(n.x, n.y - 28, n.l, {
+          'text-anchor': 'middle',
+          'font-family': 'Inter Tight',
+          'font-weight': 800,
+          'font-size': 15.5,
+          fill: '#fff',
+        });
+        const lp = loop(n.x, n.y - 33, lw / 2 + 16, 24, PEN, 2.2);
+        const ll = lp.getTotalLength();
+        lp.style.strokeDasharray = ll;
+        lp.style.strokeDashoffset = ll;
+        lp.style.transition = `stroke-dashoffset .7s ease ${2.3 + ROUTE.indexOf(n) * 0.45}s`;
+        requestAnimationFrame(() => requestAnimationFrame(() => (lp.style.strokeDashoffset = 0)));
+        el('circle', { cx: n.x, cy: n.y, r: 5, fill: PEN });
+        txt(n.x, n.y + 24, n.tag, {
+          'text-anchor': 'middle',
+          'font-family': 'IBM Plex Mono',
+          'font-size': 9.5,
+          'font-weight': 600,
+          fill: PEN,
+          'letter-spacing': '.1em',
+        });
+      });
+
+      // printed start
+      [
+        [104, 'School'],
+        [142, 'Boards'],
+      ].forEach(([x, l], i) => {
+        el('rect', {
+          x: x - 4.5,
+          y: O.y - 4.5,
+          width: 9,
+          height: 9,
+          fill: '#F3EFE4',
+          stroke: INK,
+          'stroke-width': 2,
+        });
+        txt(x, O.y + (i ? 24 : -13), l.toUpperCase(), {
+          'text-anchor': 'middle',
+          'font-family': 'IBM Plex Mono',
+          'font-size': 10,
+          'font-weight': 600,
+          fill: INK,
+        });
+      });
+      el('circle', { cx: O.x, cy: O.y, r: 9, fill: INK });
+      el('circle', { cx: O.x, cy: O.y, r: 15, fill: 'none', stroke: INK, 'stroke-width': 1.5 });
+      el('rect', { x: O.x - 62, y: O.y + 32, width: 124, height: 20, fill: INK });
+      txt(O.x, O.y + 46, 'CLASS 10 — DONE ✓', {
+        'text-anchor': 'middle',
+        'font-family': 'IBM Plex Mono',
+        'font-size': 10.5,
+        'font-weight': 600,
+        fill: '#fff',
+      });
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function focusAt(px, py) {
+        WORDSG.forEach((w) => {
+          const near = Math.hypot(w.x + 30 - px, w.y - py) < 105;
+          w.g.setAttribute('filter', near ? 'none' : FL[w.de]);
+          w.g.setAttribute('opacity', near ? 1 : OP[w.de]);
+          w.hl.setAttribute('opacity', near ? 0.75 : 0);
+        });
+      }
+      svg.addEventListener('pointermove', (e) => {
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        focusAt(pt.x, pt.y);
+      });
+      svg.addEventListener('pointerleave', () => focusAt(-999, -999));
+      if (!reduce) {
+        let t0 = null;
+        const sweep = (ts) => {
+          if (t0 === null) t0 = ts;
+          const k = Math.min((ts - t0) / 5200, 1);
+          focusAt(260 + k * 560, 235 + Math.sin(k * 7) * 110);
+          if (k < 1) requestAnimationFrame(sweep);
+          else focusAt(-999, -999);
+        };
+        setTimeout(() => requestAnimationFrame(sweep), 3600);
+      }
+      // doodles: a star next to the destination, an underline under 'one is yours'
+      el('path', {
+        d: 'M1040,150l6,14l15,1l-12,9l4,15l-13,-8l-13,8l4,-15l-12,-9l15,-1z',
+        fill: 'none',
+        stroke: PEN,
+        'stroke-width': 1.8,
+        'stroke-linejoin': 'round',
+        transform: 'rotate(-8 1040 165)',
+      });
+    </script>
+  </body>
+</html>

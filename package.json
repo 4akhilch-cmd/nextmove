@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "description": "NextMove: an AI career co-pilot for engineering students. Rules decide, Gemini explains.",
-  "type": "module",
   "engines": {
     "node": ">=22"
   },
