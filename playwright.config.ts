@@ -1,14 +1,12 @@
 /**
- * @file Playwright configuration (placeholder until the UI phase).
- * End-to-end and axe accessibility tests will live in tests/e2e and run
- * against the production build served by `vite preview`, on desktop and at
- * 360 px mobile width. The API is mocked with route interception, so CI never
- * needs a Gemini key.
+ * @file Playwright configuration for end-to-end and WCAG 2.2 AA accessibility
+ * tests on desktop and 360 px mobile viewports. Runs Vite as the webServer;
+ * `/api/*` routes are mocked via `page.route` so CI never needs a Gemini key.
  */
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
-const BASE_URL = `http://localhost:${String(PORT)}`;
+const BASE_URL = `http://127.0.0.1:${String(PORT)}`;
 const MOBILE_WIDTH = 360;
 const MOBILE_HEIGHT = 740;
 const isCi = Boolean(process.env['CI']);
@@ -35,8 +33,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run preview -- --port ${String(PORT)} --strictPort`,
+    command: `npx vite --host 127.0.0.1 --port ${String(PORT)} --strictPort --bypass-lock`,
     url: BASE_URL,
     reuseExistingServer: !isCi,
+    timeout: 60_000,
   },
 });
