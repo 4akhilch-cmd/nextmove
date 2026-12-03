@@ -4,34 +4,28 @@
  * student has actually built, weighted by recency. Pure: the caller fetches
  * and passes `now`, so results are deterministic and testable.
  */
-import { z } from 'zod';
 import { GITHUB, HTTP_STATUS, MS_PER_DAY } from '../config';
 
-/** Subset of a `/users/{u}/repos` item that NextMove uses (unknown keys are stripped). */
-export const GitHubRepoSchema = z.object({
-  name: z.string().min(1).max(100),
-  fork: z.boolean(),
-  language: z.string().max(60).nullable(),
-  topics: z.array(z.string().max(50)).max(GITHUB.maxTopicsPerRepo).default([]),
-  stargazers_count: z.int().nonnegative(),
-  pushed_at: z.iso.datetime().nullable(),
-  html_url: z.url({ protocol: /^https$/ }),
-  description: z.string().max(400).nullable().optional(),
-});
+/** Validated GitHub repository subset used by NextMove. */
+export interface GitHubRepo {
+  readonly name: string;
+  readonly fork: boolean;
+  readonly language: string | null;
+  readonly topics: readonly string[];
+  readonly stargazers_count: number;
+  readonly pushed_at: string | null;
+  readonly html_url: string;
+  readonly description?: string | null;
+}
 
-/** Subset of a `/users/{u}` response that NextMove uses. */
-export const GitHubUserSchema = z.object({
-  login: z.string().regex(GITHUB.usernamePattern),
-  name: z.string().max(255).nullable(),
-  html_url: z.url({ protocol: /^https$/ }),
-  public_repos: z.int().nonnegative(),
-  avatar_url: z.url({ protocol: /^https$/ }).optional(),
-});
-
-/** Validated GitHub repository. */
-export type GitHubRepo = z.infer<typeof GitHubRepoSchema>;
-/** Validated GitHub user. */
-export type GitHubUser = z.infer<typeof GitHubUserSchema>;
+/** Validated GitHub user subset used by NextMove. */
+export interface GitHubUser {
+  readonly login: string;
+  readonly name: string | null;
+  readonly html_url: string;
+  readonly public_repos: number;
+  readonly avatar_url?: string;
+}
 
 /** Why a GitHub lookup failed, mapped to a user-facing message. */
 export type GitHubFailure =
@@ -138,12 +132,89 @@ export type GitHubParseResult =
   | { readonly ok: true; readonly user: GitHubUser; readonly repos: GitHubRepo[] }
   | { readonly ok: false; readonly failure: GitHubFailure };
 
+/** True for a well-formed `https://` URL string. */
+function isHttpsUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** True for a non-negative safe integer. */
+function isNonNegInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+/** Validates an untrusted GitHub user payload. */
+function parseUser(raw: unknown): GitHubUser | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const obj = raw as Record<string, unknown>;
+  const { login, name, html_url: htmlUrl, public_repos: publicRepos, avatar_url: avatarUrl } = obj;
+  if (typeof login !== 'string' || !GITHUB.usernamePattern.test(login)) return null;
+  if (name !== null && (typeof name !== 'string' || name.length > 255)) return null;
+  if (!isHttpsUrl(htmlUrl) || !isNonNegInt(publicRepos)) return null;
+  if (avatarUrl !== undefined && !isHttpsUrl(avatarUrl)) return null;
+  return {
+    login,
+    name,
+    html_url: htmlUrl,
+    public_repos: publicRepos,
+    ...(avatarUrl !== undefined ? { avatar_url: avatarUrl } : {}),
+  };
+}
+
+/** Validates one untrusted GitHub repository payload. */
+function parseRepo(raw: unknown): GitHubRepo | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const obj = raw as Record<string, unknown>;
+  const { name, fork, language, topics, stargazers_count: stars, pushed_at: pushedAt } = obj;
+  const { html_url: htmlUrl, description } = obj;
+  if (typeof name !== 'string' || name.length === 0 || name.length > 100) return null;
+  if (typeof fork !== 'boolean' || !isNonNegInt(stars) || !isHttpsUrl(htmlUrl)) return null;
+  if (language !== null && (typeof language !== 'string' || language.length > 60)) return null;
+  if (pushedAt !== null && (typeof pushedAt !== 'string' || Number.isNaN(Date.parse(pushedAt)))) {
+    return null;
+  }
+  const rawTopics = topics ?? [];
+  if (
+    !Array.isArray(rawTopics) ||
+    rawTopics.length > GITHUB.maxTopicsPerRepo ||
+    !rawTopics.every((t) => typeof t === 'string' && t.length <= 50)
+  ) {
+    return null;
+  }
+  const validDesc =
+    description === undefined ||
+    description === null ||
+    (typeof description === 'string' && description.length <= 400);
+  if (!validDesc) return null;
+  return {
+    name,
+    fork,
+    language,
+    topics: rawTopics as string[],
+    stargazers_count: stars,
+    pushed_at: pushedAt,
+    html_url: htmlUrl,
+    ...(description !== undefined ? { description } : {}),
+  };
+}
+
 /** Validates untrusted user and repos JSON from the GitHub API. */
 export function parseGitHubResponses(userJson: unknown, reposJson: unknown): GitHubParseResult {
-  const user = GitHubUserSchema.safeParse(userJson);
-  const repos = z.array(GitHubRepoSchema).max(GITHUB.maxRepos).safeParse(reposJson);
-  if (!user.success || !repos.success) return { ok: false, failure: 'invalid-response' };
-  return { ok: true, user: user.data, repos: repos.data };
+  const user = parseUser(userJson);
+  if (!user || !Array.isArray(reposJson) || reposJson.length > GITHUB.maxRepos) {
+    return { ok: false, failure: 'invalid-response' };
+  }
+  const repos: GitHubRepo[] = [];
+  for (const item of reposJson) {
+    const repo = parseRepo(item);
+    if (!repo) return { ok: false, failure: 'invalid-response' };
+    repos.push(repo);
+  }
+  return { ok: true, user, repos };
 }
 
 /** Whole days between an ISO timestamp and `now` (never negative). */

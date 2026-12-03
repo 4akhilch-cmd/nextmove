@@ -16,7 +16,6 @@ import {
   SKILL_SIGNALS,
   STUDENT_LIMITS,
 } from '../config';
-import { GitHubRepoSchema, GitHubUserSchema } from '../core/github';
 
 const KEBAB_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const GITHUB_TOPIC = /^[a-z0-9][a-z0-9-]{0,49}$/;
@@ -115,6 +114,27 @@ export const StudentProfileSchema = z.strictObject({
   interests: uniqueList(InterestTagSchema).max(STUDENT_LIMITS.maxInterests),
   githubUsername: z.string().regex(GITHUB.usernamePattern).optional(),
   selfRatings: z.record(idSchema, SelfRatingSchema),
+});
+
+/** Subset of a `/users/{u}/repos` item that NextMove uses (unknown keys are stripped). */
+export const GitHubRepoSchema = z.object({
+  name: z.string().min(1).max(100),
+  fork: z.boolean(),
+  language: z.string().max(60).nullable(),
+  topics: z.array(z.string().max(50)).max(GITHUB.maxTopicsPerRepo).default([]),
+  stargazers_count: z.int().nonnegative(),
+  pushed_at: z.iso.datetime().nullable(),
+  html_url: z.url({ protocol: /^https$/ }),
+  description: z.string().max(400).nullable().optional(),
+});
+
+/** Subset of a `/users/{u}` response that NextMove uses. */
+export const GitHubUserSchema = z.object({
+  login: z.string().regex(GITHUB.usernamePattern),
+  name: z.string().max(255).nullable(),
+  html_url: z.url({ protocol: /^https$/ }),
+  public_repos: z.int().nonnegative(),
+  avatar_url: z.url({ protocol: /^https$/ }).optional(),
 });
 
 /** A recorded GitHub snapshot, so the demo never depends on the network. */

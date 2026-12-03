@@ -13,6 +13,12 @@ import {
   loadOpportunities,
   loadRoles,
 } from '../../src/data';
+import {
+  DEMO_STUDENT as CURATED_DEMO,
+  OPPORTUNITIES as CURATED_OPPS,
+  ROLES as CURATED_ROLES,
+  getRole as getCuratedRole,
+} from '../../src/data/curated';
 import type { Opportunity, Role } from '../../src/data/schemas';
 
 describe('curated data files', () => {
@@ -56,6 +62,11 @@ describe('curated data files', () => {
   it('looks up roles by id and throws for unknown ids', () => {
     expect(getRole(ROLES, 'backend').title).toBe('Backend Developer');
     expect(() => getRole([], 'backend')).toThrow(/Unknown role/);
+    expect(CURATED_ROLES).toHaveLength(DATA_RULES.roleCount);
+    expect(CURATED_OPPS.length).toBeGreaterThanOrEqual(DATA_RULES.minOpportunities);
+    expect(CURATED_DEMO.profile.name).toBe('Riya');
+    expect(getCuratedRole(CURATED_ROLES, 'backend').title).toBe('Backend Developer');
+    expect(() => getCuratedRole([], 'backend')).toThrow(/Unknown role/);
   });
 });
 

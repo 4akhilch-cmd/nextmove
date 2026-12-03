@@ -1,0 +1,1001 @@
+/**
+ * NextMove component styles: shell, stepper, icons, buttons, chips, cards,
+ * form controls, progress ring, skill meter, month strip, skeletons, states, toasts.
+ * Zero inline styles required; icons inherit currentColor via CSS mask.
+ */
+
+/* ── App shell ─────────────────────────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100vh;
+}
+
+.app-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  background: var(--color-bg);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.app-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  min-block-size: var(--target-min);
+}
+
+.brand-mark {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.brand-tag {
+  display: none;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+@media (width >= 40rem) {
+  .brand-tag {
+    display: inline;
+  }
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  inline-size: 100%;
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+  align-items: start;
+}
+
+@media (width >= 60rem) {
+  .app-body {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    gap: var(--space-7);
+    padding: var(--space-6) var(--space-5);
+  }
+}
+
+.app-main {
+  min-inline-size: 0;
+}
+
+.app-footer {
+  border-block-start: var(--border-width) solid var(--color-border);
+  background: var(--color-sunken);
+  margin-block-start: var(--space-7);
+}
+
+.app-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ── Icons (mask inherits currentColor, works in light and dark) ───────────── */
+.icon {
+  display: inline-block;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex-shrink: 0;
+  background-color: currentcolor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.icon--sm {
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+}
+
+.icon--alert {
+  mask-image: url('/icons/alert.svg');
+}
+
+.icon--arrow-left {
+  mask-image: url('/icons/arrow-left.svg');
+}
+
+.icon--arrow-right {
+  mask-image: url('/icons/arrow-right.svg');
+}
+
+.icon--calendar {
+  mask-image: url('/icons/calendar.svg');
+}
+
+.icon--check {
+  mask-image: url('/icons/check.svg');
+}
+
+.icon--close {
+  mask-image: url('/icons/close.svg');
+}
+
+.icon--copy {
+  mask-image: url('/icons/copy.svg');
+}
+
+.icon--download {
+  mask-image: url('/icons/download.svg');
+}
+
+.icon--external {
+  mask-image: url('/icons/external.svg');
+}
+
+.icon--github {
+  mask-image: url('/icons/github.svg');
+}
+
+.icon--info {
+  mask-image: url('/icons/info.svg');
+}
+
+.icon--path {
+  mask-image: url('/icons/path.svg');
+}
+
+.icon--refresh {
+  mask-image: url('/icons/refresh.svg');
+}
+
+.icon--search {
+  mask-image: url('/icons/search.svg');
+}
+
+.icon--theme {
+  mask-image: url('/icons/theme.svg');
+}
+
+.icon--upload {
+  mask-image: url('/icons/upload.svg');
+}
+
+/* ── Stepper navigation (knight-move L-hook on current step) ───────────────── */
+.stepper {
+  min-inline-size: 0;
+}
+
+.stepper-list {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-block: var(--space-1);
+  scrollbar-width: thin;
+}
+
+@media (width >= 60rem) {
+  .stepper {
+    position: sticky;
+    inset-block-start: calc(var(--space-8) + var(--space-3));
+  }
+
+  .stepper-list {
+    flex-direction: column;
+    overflow: visible;
+    gap: var(--space-1);
+  }
+}
+
+.stepper-item {
+  flex-shrink: 0;
+}
+
+.stepper-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-align: start;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background: var(--color-sunken);
+}
+
+.stepper-btn[aria-current='step'] {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-1);
+}
+
+/* Knight-move ember L-hook marking the current step */
+.stepper-btn[aria-current='step']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: var(--space-2);
+  inline-size: 4px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-accent);
+}
+
+.stepper-btn[aria-disabled='true'],
+.stepper-btn:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.stepper-marker {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: var(--radius-sm);
+  border: var(--control-border);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  flex-shrink: 0;
+}
+
+.stepper-btn[aria-current='step'] .stepper-marker {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.stepper-btn[data-state='done'] .stepper-marker {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.stepper-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── AI status pill ────────────────────────────────────────────────────────── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2rem;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-round);
+  border: var(--border-width) solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+}
+
+.status-dot {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: var(--radius-round);
+  background: var(--color-text-muted);
+}
+
+.status-pill--live {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.status-pill--live .status-dot {
+  background: var(--color-primary);
+}
+
+.status-pill--fallback {
+  background: var(--color-partial-tint);
+  border-color: var(--color-partial);
+  color: var(--color-partial);
+}
+
+.status-pill--fallback .status-dot {
+  background: var(--color-partial);
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--control-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--color-sunken);
+  color: var(--color-text);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+  box-shadow: var(--shadow-2);
+}
+
+.btn--accent {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn--accent:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-on-accent);
+  box-shadow: var(--shadow-2);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-primary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.btn--sm {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* ── Chips ─────────────────────────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.chip--primary {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.chip--accent {
+  background: var(--color-accent-tint);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.chip--strong {
+  background: var(--color-strong-tint);
+  border-color: var(--color-strong);
+  color: var(--color-strong);
+}
+
+.chip--partial {
+  background: var(--color-partial-tint);
+  border-color: var(--color-partial);
+  color: var(--color-partial);
+}
+
+.chip--missing {
+  background: var(--color-missing-tint);
+  border-color: var(--color-missing);
+  color: var(--color-missing);
+}
+
+.chip--learn {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.chip--build {
+  background: var(--color-accent-tint);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.chip--apply {
+  background: var(--color-partial-tint);
+  border-color: var(--color-partial);
+  color: var(--color-partial);
+}
+
+/* ── Cards ─────────────────────────────────────────────────────────────────── */
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.card--sunken {
+  background: var(--color-sunken);
+  box-shadow: none;
+}
+
+.card--selected {
+  border: 2px solid var(--color-primary);
+  box-shadow: var(--shadow-2);
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ── Step section & knight-hop entrance ────────────────────────────────────── */
+@keyframes knight-hop {
+  from {
+    opacity: 0;
+    transform: translate(var(--hop-slide), var(--hop-rise));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.step-section {
+  display: grid;
+  gap: var(--space-6);
+  animation: knight-hop var(--duration-base) var(--ease-out) both;
+}
+
+.step-header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.step-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.step-lead {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+}
+
+.step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+/* ── Form fields ───────────────────────────────────────────────────────────── */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field-label,
+.fieldset-legend {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fieldset-legend {
+  margin-block-end: var(--space-1);
+}
+
+.field-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.field-error {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-missing);
+}
+
+.input,
+.select {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--control-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.input[aria-invalid='true'],
+.select[aria-invalid='true'] {
+  border-color: var(--color-missing);
+  background: var(--color-missing-tint);
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.choice-grid--compact {
+  grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr));
+}
+
+.choice-tile {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  min-block-size: var(--target-min);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--control-border);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.choice-tile:hover {
+  background: var(--color-sunken);
+}
+
+.choice-tile:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+
+.choice-tile:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.choice-tile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.choice-tile-input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.choice-tile-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  padding-inline-start: calc(1.15rem + var(--space-2));
+}
+
+.chip-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--control-border);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.chip-toggle:hover {
+  background: var(--color-sunken);
+}
+
+.chip-toggle:has(input:checked) {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.chip-toggle:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.chip-toggle input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--target-min);
+  cursor: pointer;
+}
+
+.check-row input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ── Progress ring (SVG attributes handle stroke math; zero inline styles) ─── */
+.progress-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 7.5rem;
+  block-size: 7.5rem;
+  flex-shrink: 0;
+}
+
+.progress-ring--sm {
+  inline-size: 5.25rem;
+  block-size: 5.25rem;
+}
+
+.progress-ring-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-ring-track {
+  fill: none;
+  stroke: var(--color-sunken);
+}
+
+.progress-ring-fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--duration-slow) var(--ease-out);
+}
+
+.progress-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.progress-ring-value {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+.progress-ring--sm .progress-ring-value {
+  font-size: var(--text-lg);
+}
+
+.progress-ring-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-block-start: var(--space-1);
+}
+
+/* ── Skill meter (3 board squares + visible text label) ────────────────────── */
+.skill-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.skill-meter-squares {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.skill-meter-sq {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 2px;
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-sunken);
+}
+
+.skill-meter--strong .skill-meter-sq--filled {
+  background: var(--color-strong);
+  border-color: var(--color-strong);
+}
+
+.skill-meter--partial .skill-meter-sq--filled {
+  background: var(--color-partial);
+  border-color: var(--color-partial);
+}
+
+.skill-meter--missing .skill-meter-sq--filled {
+  background: var(--color-missing);
+  border-color: var(--color-missing);
+}
+
+/* ── 12-month usual application strip ──────────────────────────────────────── */
+.month-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.month-cell {
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-1);
+  border-radius: 3px;
+  background: var(--color-sunken);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: var(--weight-medium);
+}
+
+.month-cell--active {
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+
+.month-cell--now {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+
+/* ── Loading skeletons ─────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.skeleton-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-sunken) 25%,
+    var(--color-border) 50%,
+    var(--color-sunken) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer var(--duration-shimmer) linear infinite;
+}
+
+.skeleton--line {
+  block-size: 1rem;
+  inline-size: 100%;
+}
+
+.skeleton--short {
+  inline-size: 62%;
+}
+
+.skeleton--heading {
+  block-size: 1.5rem;
+  inline-size: 48%;
+}
+
+.skeleton-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--color-sunken);
+  }
+}
+
+/* ── Empty and error states ────────────────────────────────────────────────── */
+.state-box {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--color-border-strong);
+  background: var(--color-surface);
+}
+
+.state-box--error {
+  border-color: var(--color-missing);
+  background: var(--color-missing-tint);
+}
+
+.state-box--empty {
+  border-style: dashed;
+  background: var(--color-sunken);
+}
+
+.state-box-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.state-box--error .state-box-head {
+  color: var(--color-missing);
+}
+
+/* ── Toast ─────────────────────────────────────────────────────────────────── */
+.toast-region {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  inset-inline-start: var(--space-4);
+  z-index: var(--z-toast);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-inline-size: 28rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--control-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.toast--success {
+  border-color: var(--color-strong);
+  background: var(--color-strong-tint);
+  color: var(--color-strong);
+}
+
+.toast--error {
+  border-color: var(--color-missing);
+  background: var(--color-missing-tint);
+  color: var(--color-missing);
+}
+
+.toast-dismiss {
+  margin-inline-start: auto;
+}

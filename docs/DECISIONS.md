@@ -6,8 +6,14 @@ This document records deliberate choices made where `docs/SPEC.md` left implemen
 
 - **Node & TypeScript:** Node 22+ target (`ES2022`), strict TypeScript (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`).
 - **ESLint:** `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, `eslint-plugin-jsdoc` enforcing JSDoc on exported declarations in `src/`, `max-lines-per-function` capped at 40 lines (excluding blanks/comments), and explicit bans on `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, and `javascript:` URLs.
-- **Playwright:** Configured with `desktop` and `mobile-360` (360×740) projects against `vite preview` on port 4173. `npm run e2e` uses `--pass-with-no-tests` until Phase 5 adds end-to-end and axe-core specs.
-- **Parallel UI workstream lint exclusion:** `src/ui`, `src/styles`, `public`, and `docs/DESIGN.md` are temporarily ignored in `eslint.config.js` and `.prettierignore` while the UI workstream finishes those files in parallel (keeping Phases 1–3 green without touching UI files). Remove those ignores once the UI phase integrates.
+- **Playwright:** Configured with `desktop` and `mobile-360` (360×740) projects against Vite (`npm run dev` / `vite`), covering the full demo journey, GitHub error recovery, offline fallback, check-in re-routing approval, state export/import, and `@axe-core/playwright` light/dark accessibility scans across every step.
+- **UI integration:** Temporary ESLint/Prettier exclusions for `src/ui`, `src/styles`, and `docs/DESIGN.md` were removed in Phase 5; the full repository is linted and typechecked together.
+
+## Phase 5: Frontend Integration & Performance
+
+- **Client bundle under 60 KB gzip (SPEC section 6):** Zod `.strict()` schemas validate every API request/response (`src/lib/schemas.ts`) and curated JSON file (`src/data/schemas.ts`, `src/data/index.ts`, verified in unit tests and CI). Browser entry modules (`src/app/*`) read curated JSON via `src/data/curated.ts` and validate `localStorage`/GitHub payloads with lightweight pure TypeScript validators, keeping the production JS bundle around ~40 KB gzip.
+- **Live GitHub lookup rate-limit safety (`src/app/api-client.ts`):** Live browser lookups make only two public REST requests (`/users/{u}` and `/users/{u}/repos?per_page=100&sort=pushed`) instead of per-repo README fetches, avoiding GitHub's 60 req/hr unauthenticated rate limit while still inferring README/documentation presence from original repo descriptions.
+- **Design preview isolation:** `src/ui/preview.html` remains available under `npm run dev` (`/src/ui/preview.html`) and is excluded from the production `dist/` bundle (Vite builds `index.html` only).
 
 ## Phase 2: Curated Data & Loaders
 

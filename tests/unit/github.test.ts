@@ -68,16 +68,61 @@ describe('core/github helpers and validation', () => {
   });
 
   it('parses untrusted GitHub JSON responses and rejects malformed payloads', () => {
-    const valid = parseGitHubResponses({ ...sampleUser, extra_ignored: true }, [
-      { ...makeRepo(), extra_ignored: 123 },
-    ]);
+    const valid = parseGitHubResponses(
+      {
+        ...sampleUser,
+        avatar_url: 'https://avatars.githubusercontent.com/u/1',
+        extra_ignored: true,
+      },
+      [{ ...makeRepo(), description: 'ok', extra_ignored: 123 }],
+    );
     expect(valid.ok).toBe(true);
 
+    const noTopics = parseGitHubResponses(sampleUser, [{ ...makeRepo(), topics: undefined }]);
+    expect(noTopics.ok).toBe(true);
+
+    expect(parseGitHubResponses(null, [])).toEqual({ ok: false, failure: 'invalid-response' });
     expect(parseGitHubResponses({ login: '-invalid' }, [])).toEqual({
       ok: false,
       failure: 'invalid-response',
     });
+    expect(parseGitHubResponses({ ...sampleUser, name: 123 }, [])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses({ ...sampleUser, html_url: 'not-a-url' }, [])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses({ ...sampleUser, avatar_url: 'http://bad' }, [])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
     expect(parseGitHubResponses(sampleUser, 'not-an-array')).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses(sampleUser, [null])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses(sampleUser, [{ ...makeRepo(), name: '' }])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses(sampleUser, [{ ...makeRepo(), language: 42 }])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses(sampleUser, [{ ...makeRepo(), pushed_at: 'not-a-date' }])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses(sampleUser, [{ ...makeRepo(), topics: [123] }])).toEqual({
+      ok: false,
+      failure: 'invalid-response',
+    });
+    expect(parseGitHubResponses(sampleUser, [{ ...makeRepo(), description: 99 }])).toEqual({
       ok: false,
       failure: 'invalid-response',
     });
