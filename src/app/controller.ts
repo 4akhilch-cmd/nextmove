@@ -20,7 +20,14 @@ import { NEXT_THEME } from '../ui/constants';
 import { focusStepHeading, mount } from '../ui/dom';
 import { renderScreen } from '../ui/index';
 import { renderShell } from '../ui/shell';
-import type { StepId, ThemePreference } from '../ui/types';
+import type { AiMode, StepId, ThemePreference, ToastVM } from '../ui/types';
+import {
+  applyApiResultSource,
+  applyHealthCheck,
+  createAiStatusTracker,
+  createToastTimer,
+  type ToastTimerController,
+} from './ai-status';
 import { checkAiHealth, lookupGitHubProfile } from './api-client';
 import {
   buildPlanForState,
@@ -104,12 +111,16 @@ function resetAiRuntime(runtime: RuntimeViewState): RuntimeViewState {
   };
 }
 
-/** Shows a polite toast message. */
+interface ControllerContext extends AppContext {
+  readonly applyHealth: (mode: AiMode) => void;
+  readonly toastTimer: ToastTimerController;
+}
+
+/** Shows a polite toast message and schedules auto-dismiss for non-error toasts. */
 function showToast(ctx: AppContext, tone: 'success' | 'info' | 'error', message: string): void {
-  ctx.runtime = {
-    ...ctx.runtime,
-    toast: { id: `${tone}-${String(Date.now())}`, tone, message },
-  };
+  const toast: ToastVM = { id: `${tone}-${String(Date.now())}`, tone, message };
+  ctx.runtime = { ...ctx.runtime, toast };
+  (ctx as Partial<ControllerContext>).toastTimer?.schedule(toast);
 }
 
 /** Preserves unsaved profile form edits before an async GitHub lookup re-renders. */
@@ -620,6 +631,7 @@ function dispatchAction(root: HTMLElement, ctx: AppContext, action: UiAction): v
     return;
   }
   if (action.type === 'dismiss-toast') {
+    (ctx as Partial<ControllerContext>).toastTimer?.cancel();
     ctx.runtime = { ...ctx.runtime, toast: null };
     ctx.render(false);
     return;
@@ -627,32 +639,70 @@ function dispatchAction(root: HTMLElement, ctx: AppContext, action: UiAction): v
   handleFeatureAction(root, ctx, action);
 }
 
+/** Wires delegated hover and keyboard-focus pause/resume listeners for active toasts. */
+function bindToastPauseListeners(root: HTMLElement, timer: ToastTimerController): () => void {
+  const sync = (): void => {
+    const active = root.querySelector('.toast:hover, .toast:focus-within') !== null;
+    if (active) timer.pause();
+    else timer.resume();
+  };
+  root.addEventListener('mouseover', sync);
+  root.addEventListener('mouseout', sync);
+  root.addEventListener('focusin', sync);
+  root.addEventListener('focusout', sync);
+  return () => {
+    root.removeEventListener('mouseover', sync);
+    root.removeEventListener('mouseout', sync);
+    root.removeEventListener('focusin', sync);
+    root.removeEventListener('focusout', sync);
+  };
+}
+
+/** Mounts the rendered shell and restores focus cleanly after re-renders. */
+function renderAppRoot(root: HTMLElement, ctx: AppContext, moveFocus: boolean): void {
+  const activeId = document.activeElement instanceof HTMLElement ? document.activeElement.id : '';
+  mount(
+    root,
+    renderShell(
+      buildShellVM(ctx.state, ctx.runtime),
+      renderScreen(buildScreenVM(ctx.state, ctx.runtime)),
+    ),
+  );
+  if (moveFocus) focusStepHeading(root);
+  else if (activeId) document.getElementById(activeId)?.focus({ preventScroll: true });
+}
+
 /** Creates the controller context bound to `root`. */
-function createAppContext(root: HTMLElement): AppContext {
-  const ctx: AppContext = {
+function createAppContext(root: HTMLElement): ControllerContext {
+  let aiTracker = createAiStatusTracker();
+  const toastTimer = createToastTimer({
+    prefersReducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    onBeginExit: (id) => {
+      root.querySelector(`.toast[data-toast-id="${id}"]`)?.classList.add('toast--leaving');
+    },
+    onDismiss: (id) => {
+      if (ctx.runtime.toast?.id !== id) return;
+      ctx.runtime = { ...ctx.runtime, toast: null };
+      ctx.render(false);
+    },
+  });
+  const ctx: ControllerContext = {
     state: loadPersistedState(),
     runtime: createRuntime(todayIsoDate()),
-    render: (moveFocus: boolean) => {
-      const activeId =
-        document.activeElement instanceof HTMLElement ? document.activeElement.id : '';
-      mount(
-        root,
-        renderShell(
-          buildShellVM(ctx.state, ctx.runtime),
-          renderScreen(buildScreenVM(ctx.state, ctx.runtime)),
-        ),
-      );
-      if (moveFocus) {
-        focusStepHeading(root);
-      } else if (activeId) {
-        document.getElementById(activeId)?.focus({ preventScroll: true });
-      }
+    toastTimer,
+    render: (moveFocus) => {
+      renderAppRoot(root, ctx, moveFocus);
     },
     persist: () => {
       savePersistedState(ctx.state);
     },
     setAiFromSource: (source) => {
-      ctx.runtime = { ...ctx.runtime, aiMode: source === 'ai' ? 'live' : 'fallback' };
+      aiTracker = applyApiResultSource(aiTracker, source);
+      ctx.runtime = { ...ctx.runtime, aiMode: aiTracker.badgeMode };
+    },
+    applyHealth: (mode) => {
+      aiTracker = applyHealthCheck(aiTracker, mode);
+      ctx.runtime = { ...ctx.runtime, aiMode: aiTracker.badgeMode };
     },
   };
   return ctx;
@@ -666,10 +716,8 @@ export function mountApp(root: HTMLElement): () => void {
   enterStep(ctx, ctx.state.step);
 
   void checkAiHealth().then((mode) => {
-    if (ctx.runtime.aiMode === 'checking') {
-      ctx.runtime = { ...ctx.runtime, aiMode: mode };
-      ctx.render(false);
-    }
+    ctx.applyHealth(mode);
+    ctx.render(false);
   });
 
   const onProfileChoiceChange = (event: Event): void => {
@@ -683,10 +731,13 @@ export function mountApp(root: HTMLElement): () => void {
     }
   };
   root.addEventListener('change', onProfileChoiceChange);
+  const unbindToast = bindToastPauseListeners(root, ctx.toastTimer);
   const unbind = bindActions(root, (action) => {
     dispatchAction(root, ctx, action);
   });
   return () => {
+    ctx.toastTimer.cancel();
+    unbindToast();
     root.removeEventListener('change', onProfileChoiceChange);
     unbind();
   };

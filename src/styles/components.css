@@ -1234,6 +1234,21 @@
   box-shadow: var(--shadow-card);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.toast--leaving {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast--leaving {
+    transition: none;
+    transform: none;
+  }
 }
 
 .toast--success {

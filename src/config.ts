@@ -238,6 +238,13 @@ export const API = {
   liveResultDisclaimer: 'Live search result, verify on the official site',
 } as const;
 
+/** Client-side UX notification timing and AI status badge hysteresis constants. */
+export const UI_TIMING = {
+  toastAutoDismissMs: 6000,
+  toastExitMs: 200,
+  aiFallbackStreakThreshold: 3,
+} as const;
+
 /** Six RIASEC interest/aptitude dimensions used in post-Class-10 discovery. */
 export const RIASEC_DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 

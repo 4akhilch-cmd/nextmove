@@ -202,4 +202,95 @@ test.describe('NextMove end-to-end journeys', () => {
     await page.getByRole('button', { name: 'Next: Pick a project' }).click();
     await expect(page.getByRole('heading', { level: 2, name: /Build one/i })).toBeVisible();
   });
+
+  test('auto-dismisses info toasts after 6s (paused on focus) and keeps AI badge live until 3 consecutive fallbacks', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await mockApiRoutes(page, 'ai');
+    // Force /api/explain, /api/projects, and /api/polish to return curated fallbacks while /api/health is configured
+    await page.route('**/api/explain', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          source: 'fallback',
+          explanations: [{ skillId: 'testing', why: 'Curated fallback note.' }],
+        }),
+      });
+    });
+    await page.route('**/api/projects', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          source: 'fallback',
+          projects: [
+            {
+              id: 'fb-proj-1',
+              title: 'Campus Events API',
+              pitch: 'Curated fallback project.',
+              skills: ['testing'],
+              tags: ['apis'],
+              milestones: [
+                { title: 'M1', hours: 4 },
+                { title: 'M2', hours: 4 },
+                { title: 'M3', hours: 4 },
+                { title: 'M4', hours: 4 },
+              ],
+              recruiterSees: 'Clean REST endpoints.',
+              readmeChecklist: ['Setup', 'Tests', 'Docs'],
+            },
+          ],
+        }),
+      });
+    });
+    await page.route('**/api/profile', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          source: 'fallback',
+          githubBio: 'Student bio',
+          linkedinHeadline: 'Student headline',
+          about: 'Student about',
+        }),
+      });
+    });
+
+    await page.goto('/');
+    const aiBadge = page.locator('.status-pill');
+    await expect(aiBadge).toContainText('AI: live');
+
+    // Demo click triggers info toast + 1st fallback (/api/explain)
+    await page.getByRole('button', { name: 'Try the demo student' }).click();
+    await page.mouse.move(10, 10);
+    const toast = page.locator('.toast');
+    await expect(toast).toContainText('Loaded Riya’s recorded demo profile');
+    await expect(page.getByText('Curated fallback').first()).toBeVisible();
+    // Global header badge stays live after 1st fallback!
+    await expect(aiBadge).toContainText('AI: live');
+
+    // Focusing Dismiss button pauses the 6s auto-dismiss timer
+    await page.clock.runFor(3500);
+    const dismissBtn = page.getByRole('button', { name: 'Dismiss notification' });
+    await dismissBtn.focus();
+    await page.clock.runFor(8000);
+    await expect(toast).toBeVisible();
+
+    // Blur resumes remaining time and auto-dismisses the info toast
+    await page.getByRole('heading', { level: 2 }).focus();
+    await page.clock.runFor(3000);
+    await expect(toast).toHaveCount(0);
+
+    // 2nd consecutive fallback (/api/projects) -> badge still stays AI: live
+    const stepper = page.getByRole('navigation', { name: 'Career plan steps' });
+    await stepper.locator('[data-step="projects"]').click();
+    await expect(page.getByText('Curated fallback').first()).toBeVisible();
+    await expect(aiBadge).toContainText('AI: live');
+
+    // 3rd consecutive fallback (/api/polish) -> badge finally flips to AI: offline fallback
+    await stepper.locator('[data-step="polish"]').click();
+    await expect(aiBadge).toContainText('AI: offline fallback');
+  });
 });
