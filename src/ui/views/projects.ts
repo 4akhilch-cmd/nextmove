@@ -1,16 +1,16 @@
 /**
  * @module ui/views/projects
- * Screen 3: Projects. Displays 3 portfolio project cards targeting the student's
- * top gaps, each with skills covered, 4 re-scaled milestones, "what a recruiter sees",
- * README checklist and a selection button.
+ * Screen 3 ("The Sketchbook"): Projects as three taped index cards.
+ * The chosen project is circled in red pen; README checklist items render as
+ * hand-ticked boxes.
  */
 import { el } from '../dom';
 import { renderButton } from '../components/button';
 import { renderCard } from '../components/card';
 import { renderChip, renderSourceChip } from '../components/chip';
-import { renderIcon } from '../components/icon';
 import { renderStepSection } from '../components/section';
 import { renderSkeleton } from '../components/skeleton';
+import { renderHandCircle, renderLabelTag } from '../components/sketch';
 import { renderEmptyState, renderErrorState } from '../components/states';
 import type { MilestoneVM, ProjectCardVM, ProjectsVM } from '../types';
 
@@ -24,10 +24,15 @@ function renderMilestone(m: MilestoneVM, index: number): HTMLLIElement {
   );
 }
 
-/** Renders the collapsible README checklist block for a project card. */
+/** Renders the collapsible README checklist block with hand-ticked boxes. */
 function renderChecklist(items: readonly string[]): HTMLDetailsElement {
   const list = items.map((item) =>
-    el('li', { class: 'checklist-item' }, renderIcon('check', 'sm'), el('span', undefined, item)),
+    el(
+      'li',
+      { class: 'checklist-item' },
+      el('span', { class: 'checklist-box hand', 'aria-hidden': 'true' }, '✓'),
+      el('span', undefined, item),
+    ),
   );
   return el(
     'details',
@@ -37,14 +42,41 @@ function renderChecklist(items: readonly string[]): HTMLDetailsElement {
   );
 }
 
-/** Renders one portfolio project card. */
-function renderProjectCard(project: ProjectCardVM, isSelected: boolean): HTMLElement {
+/** Renders the top-right status badge (red hand-circled when selected). */
+function renderProjectBadge(project: ProjectCardVM, isSelected: boolean, idx: number): HTMLElement {
+  if (!isSelected) return renderChip(project.totalLabel, 'neutral');
+  return el(
+    'span',
+    { class: 'hand-circle-wrap project-picked-badge' },
+    renderLabelTag('In your plan', 'pen'),
+    renderHandCircle({ rx: 56, ry: 18, seed: 71 + idx * 11 }),
+  );
+}
+
+/** Renders the index-card header (card number, title and optional circled chosen badge). */
+function renderProjectHead(
+  project: ProjectCardVM,
+  isSelected: boolean,
+  idx: number,
+): HTMLDivElement {
+  return el(
+    'div',
+    { class: 'card-header index-card-head' },
+    el(
+      'div',
+      { class: 'stack' },
+      el('span', { class: 'mono muted' }, `INDEX CARD 0${String(idx + 1)} · ${project.totalLabel}`),
+      el('h3', undefined, project.title),
+    ),
+    renderProjectBadge(project, isSelected, idx),
+  );
+}
+
+/** Renders one taped portfolio index card. */
+function renderProjectCard(project: ProjectCardVM, isSelected: boolean, idx: number): HTMLElement {
   const skills = project.skills.map((s) =>
     renderChip(s.closesGap ? `${s.name} (gap)` : s.name, s.closesGap ? 'accent' : 'neutral'),
   );
-  const badge = isSelected
-    ? renderChip('In your plan', 'primary', 'check')
-    : renderChip(project.totalLabel, 'neutral');
   const recruiter = el(
     'div',
     { class: 'recruiter-box' },
@@ -53,14 +85,17 @@ function renderProjectCard(project: ProjectCardVM, isSelected: boolean): HTMLEle
   );
   return renderCard({
     variant: isSelected ? 'selected' : 'default',
+    taped: true,
+    tilt: idx === 0 ? 'left' : idx === 2 ? 'right' : undefined,
+    className: 'index-card',
     children: [
-      el('div', { class: 'card-header' }, el('h3', undefined, project.title), badge),
+      renderProjectHead(project, isSelected, idx),
       el('p', { class: 'muted' }, project.pitch),
       el('div', { class: 'cluster' }, ...skills),
       el(
         'div',
         { class: 'stack' },
-        el('h4', undefined, '4 milestones'),
+        el('h4', { class: 'mono' }, '4 weekly milestones'),
         el('ol', { class: 'milestones-list' }, ...project.milestones.map(renderMilestone)),
       ),
       recruiter,
@@ -90,12 +125,12 @@ function renderReadyIdeas(
       'div',
       { class: 'cluster' },
       renderSourceChip(source),
-      el('span', { class: 'notation muted' }, 'Hours scaled to your weekly budget'),
+      el('span', { class: 'mono muted' }, 'Hours scaled to your weekly budget'),
     ),
     el(
       'div',
       { class: 'projects-grid' },
-      ...projects.map((p) => renderProjectCard(p, p.id === selectedId)),
+      ...projects.map((p, idx) => renderProjectCard(p, p.id === selectedId, idx)),
     ),
   );
 }
@@ -132,7 +167,7 @@ function renderIdeasRegion(vm: ProjectsVM): HTMLElement {
   return renderReadyIdeas(ideas.source, ideas.data, vm.selectedId);
 }
 
-/** Renders Screen 3 (Projects). */
+/** Renders Screen 3 (Projects) as three taped index cards. */
 export function renderProjects(vm: ProjectsVM): HTMLElement {
   return renderStepSection({
     step: 'projects',

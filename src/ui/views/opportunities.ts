@@ -1,8 +1,8 @@
 /**
  * @module ui/views/opportunities
- * Screen 4: Opportunities radar. Filterable curated opportunities with usual
- * months strip, official links, Google Calendar reminder links, plus "Find live now"
- * grounded search results labelled with source URLs.
+ * Screen 4 ("The Sketchbook"): Opportunities radar as taped newspaper-clipping
+ * cards (gently tilted) with source chips, plus grounded "Find live now"
+ * clippings stamped with a printed `LIVE · Google Search` label-maker tag.
  */
 import { UI_CONFIG } from '../constants';
 import { el } from '../dom';
@@ -14,6 +14,7 @@ import { renderIcon } from '../components/icon';
 import { renderMonthStrip } from '../components/meter';
 import { renderStepSection } from '../components/section';
 import { renderSkeleton } from '../components/skeleton';
+import { renderLabelTag } from '../components/sketch';
 import { renderEmptyState, renderErrorState } from '../components/states';
 import type { LiveResultVM, OpportunitiesVM, OpportunityCardVM } from '../types';
 
@@ -46,7 +47,7 @@ function renderFilterBar(vm: OpportunitiesVM): HTMLElement {
         }),
         el(
           'p',
-          { class: 'notation muted', 'aria-live': 'polite' },
+          { class: 'mono muted', 'aria-live': 'polite' },
           `Showing ${String(vm.items.length)} of ${String(vm.totalCount)} curated programs`,
         ),
       ),
@@ -54,7 +55,7 @@ function renderFilterBar(vm: OpportunitiesVM): HTMLElement {
   });
 }
 
-/** Renders the action buttons for an opportunity card. */
+/** Renders the action buttons for an opportunity clipping card. */
 function renderOpportunityActions(item: OpportunityCardVM): HTMLDivElement {
   return el(
     'div',
@@ -76,21 +77,28 @@ function renderOpportunityActions(item: OpportunityCardVM): HTMLDivElement {
   );
 }
 
-/** Renders one curated opportunity card with month strip and Google Calendar button. */
-function renderOpportunityCard(item: OpportunityCardVM, currentMonth: number): HTMLElement {
+/** Renders one curated opportunity as a taped newspaper clipping card. */
+function renderOpportunityCard(
+  item: OpportunityCardVM,
+  currentMonth: number,
+  idx: number,
+): HTMLElement {
   const reasons = item.fitReasons.map((r) => renderChip(r, 'primary'));
   return renderCard({
+    taped: 'top',
+    tilt: idx % 2 === 0 ? 'left' : 'right',
+    className: 'clipping-card',
     children: [
       el(
         'div',
-        { class: 'card-header' },
+        { class: 'card-header clipping-head' },
         el(
           'div',
           { class: 'stack' },
           el('h3', undefined, item.name),
-          el('p', { class: 'opp-meta' }, item.organiser),
+          el('p', { class: 'opp-meta mono' }, item.organiser),
         ),
-        renderChip(item.typeLabel, 'neutral'),
+        renderLabelTag(item.typeLabel),
       ),
       el('p', { class: 'opp-meta' }, item.eligibility),
       el(
@@ -99,7 +107,7 @@ function renderOpportunityCard(item: OpportunityCardVM, currentMonth: number): H
         renderMonthStrip(item.usualMonths, currentMonth),
         el(
           'p',
-          { class: 'notation muted' },
+          { class: 'mono muted' },
           `Usual months: ${item.usualMonthsLabel} · ${item.nextWindowLabel}`,
         ),
       ),
@@ -109,10 +117,19 @@ function renderOpportunityCard(item: OpportunityCardVM, currentMonth: number): H
   });
 }
 
-/** Renders one live grounded search result card with source URL. */
-function renderLiveCard(item: LiveResultVM): HTMLElement {
+/** Renders one live grounded search clipping stamped `LIVE · Google Search`. */
+function renderLiveCard(item: LiveResultVM, idx: number): HTMLElement {
   return renderCard({
+    taped: 'top',
+    tilt: idx % 2 === 0 ? 'right' : 'left',
+    className: 'clipping-card',
     children: [
+      el(
+        'div',
+        { class: 'card-header' },
+        renderLabelTag('LIVE · Google Search', 'pen'),
+        renderChip('Source verified', 'neutral'),
+      ),
       el('h4', undefined, item.title),
       el('p', { class: 'muted' }, item.summary),
       el('div', { class: 'cluster' }, renderExternalLink(item.sourceLabel, item.sourceUrl)),
@@ -166,6 +183,7 @@ function renderLiveSection(live: OpportunitiesVM['live']): HTMLElement {
     el(
       'div',
       { class: 'stack' },
+      renderLabelTag('LIVE · Google Search', 'pen'),
       el('h3', undefined, 'Find live opportunities right now'),
       el(
         'p',
@@ -183,6 +201,7 @@ function renderLiveSection(live: OpportunitiesVM['live']): HTMLElement {
   );
   return renderCard({
     tag: 'section',
+    taped: true,
     children: [header, el('div', { 'aria-live': 'polite' }, renderLiveBody(live))],
   });
 }
@@ -194,7 +213,7 @@ export function renderOpportunities(vm: OpportunitiesVM): HTMLElement {
       ? el(
           'div',
           { class: 'opp-grid' },
-          ...vm.items.map((item) => renderOpportunityCard(item, vm.currentMonth)),
+          ...vm.items.map((item, idx) => renderOpportunityCard(item, vm.currentMonth, idx)),
         )
       : renderEmptyState({
           title: 'No opportunities match those filters',

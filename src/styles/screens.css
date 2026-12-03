@@ -1192,12 +1192,21 @@
   font-size: var(--text-sm);
 }
 
-/* ── Screen 3: Projects ────────────────────────────────────────────────────── */
+/* ── Screen 3: Projects (Taped index cards) ────────────────────────────────── */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
   gap: var(--space-5);
   align-items: start;
+}
+
+.index-card-head {
+  padding-block-end: var(--space-3);
+  border-block-end: 2px solid var(--pen);
+}
+
+.project-picked-badge {
+  padding: var(--space-1) var(--space-2);
 }
 
 .milestones-list {
@@ -1212,29 +1221,29 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-sunken);
+  border-block-end: 1px dashed var(--rule-line);
+  background: var(--paper-sunken);
   font-size: var(--text-sm);
 }
 
 .milestone-meta {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .recruiter-box {
   padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--color-primary);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--color-primary-tint);
+  border-inline-start: 3px solid var(--blue-ink);
+  background: var(--blue-ink-tint);
   font-size: var(--text-sm);
 }
 
 .checklist {
   display: grid;
   gap: var(--space-2);
+  margin-block-start: var(--space-2);
   font-size: var(--text-sm);
 }
 
@@ -1244,7 +1253,20 @@
   gap: var(--space-2);
 }
 
-/* ── Screen 4: Opportunities ───────────────────────────────────────────────── */
+.checklist-box {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1.5px solid var(--card-border-color);
+  background: var(--paper);
+  color: var(--blue-ink);
+  font-size: 0.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── Screen 4: Opportunities (Taped newspaper clippings) ───────────────────── */
 .filter-card {
   display: grid;
   gap: var(--space-4);
@@ -1253,12 +1275,21 @@
 .opp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
+}
+
+.clipping-card {
+  border-style: dashed solid solid;
+}
+
+.clipping-head {
+  padding-block-end: var(--space-3);
+  border-block-end: 2px solid var(--card-border-color);
 }
 
 .opp-meta {
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  color: var(--muted);
 }
 
 .live-banner {
@@ -1271,27 +1302,27 @@
 
 .live-notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
+  border: 2px solid var(--color-partial);
   background: var(--color-partial-tint);
   color: var(--color-partial);
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
 }
 
-/* ── Screen 5: Profile polish ──────────────────────────────────────────────── */
+/* ── Screen 5: Profile polish (Editorial proof sheets) ─────────────────────── */
 .polish-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .polish-text {
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid var(--color-border);
-  background: var(--color-sunken);
+  border: 2px dashed var(--card-border-color);
+  background: var(--paper-sunken);
   white-space: pre-wrap;
   line-height: var(--leading-body);
 }
@@ -1299,7 +1330,7 @@
 .char-count {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
+  color: var(--muted);
 }
 
 /* ── Screen 6: This week (agent) ───────────────────────────────────────────── */

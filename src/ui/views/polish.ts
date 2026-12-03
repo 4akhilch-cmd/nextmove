@@ -1,7 +1,7 @@
 /**
  * @module ui/views/polish
- * Screen 5: Profile polish (lite). Renders 3 evidence-only copyable blocks:
- * GitHub bio (<=160 chars), LinkedIn headline (<=220 chars), and About (<=600 chars).
+ * Screen 5 ("The Sketchbook"): Profile polish (lite) as taped editorial proof
+ * sheets — GitHub bio (<=160), LinkedIn headline (<=220) and About (<=600).
  */
 import { el } from '../dom';
 import { renderButton } from '../components/button';
@@ -9,41 +9,54 @@ import { renderCard } from '../components/card';
 import { renderChip, renderSourceChip } from '../components/chip';
 import { renderStepSection } from '../components/section';
 import { renderSkeleton } from '../components/skeleton';
+import { renderLabelTag } from '../components/sketch';
 import { renderEmptyState, renderErrorState } from '../components/states';
 import type { PolishVM, SuggestionVM } from '../types';
 
-/** Renders one copyable profile suggestion card with character count and evidence chips. */
-function renderSuggestionCard(item: SuggestionVM): HTMLElement {
-  const length = item.text.length;
-  const countText = `${String(length)} / ${String(item.maxChars)} chars`;
-  const evidenceChips = item.evidence.map((ev) => renderChip(ev, 'neutral'));
-  return renderCard({
-    attrs: { 'data-suggestion-card': item.kind },
-    children: [
+/** Renders the header row (label-maker tag, char count, Copy button) of a proof sheet. */
+function renderSuggestionHeader(item: SuggestionVM): HTMLDivElement {
+  const countText = `${String(item.text.length)} / ${String(item.maxChars)} chars`;
+  return el(
+    'div',
+    { class: 'card-header' },
+    el(
+      'div',
+      { class: 'stack' },
       el(
         'div',
-        { class: 'card-header' },
-        el(
-          'div',
-          { class: 'stack' },
-          el('h3', undefined, item.label),
-          el('p', { class: 'char-count' }, countText),
-        ),
-        renderButton({
-          label: 'Copy',
-          ariaLabel: `Copy ${item.label}`,
-          icon: 'copy',
-          size: 'sm',
-          action: 'copy-suggestion',
-          data: { suggestion: item.kind },
-        }),
+        { class: 'cluster' },
+        renderLabelTag(item.label),
+        el('span', { class: 'char-count' }, countText),
       ),
+      el('h3', { class: 'sr-only' }, item.label),
+    ),
+    renderButton({
+      label: 'Copy',
+      ariaLabel: `Copy ${item.label}`,
+      icon: 'copy',
+      size: 'sm',
+      variant: 'primary',
+      action: 'copy-suggestion',
+      data: { suggestion: item.kind },
+    }),
+  );
+}
+
+/** Renders one copyable editorial proof sheet with char count and evidence stamps. */
+function renderSuggestionCard(item: SuggestionVM, idx: number): HTMLElement {
+  const evidenceChips = item.evidence.map((ev) => renderChip(ev, 'neutral'));
+  return renderCard({
+    taped: 'top',
+    tilt: idx % 2 === 0 ? 'left' : 'right',
+    attrs: { 'data-suggestion-card': item.kind },
+    children: [
+      renderSuggestionHeader(item),
       el('p', { class: 'polish-text', 'data-copy-source': 'true' }, item.text),
       evidenceChips.length > 0
         ? el(
             'div',
             { class: 'cluster' },
-            el('span', { class: 'notation muted' }, 'Based on:'),
+            el('span', { class: 'mono muted' }, 'Proof used:'),
             ...evidenceChips,
           )
         : null,
@@ -63,7 +76,7 @@ function renderReadySuggestions(
       'div',
       { class: 'cluster' },
       renderSourceChip(source),
-      el('span', { class: 'notation muted' }, 'Built only from your real repos and chosen project'),
+      el('span', { class: 'mono muted' }, 'Built only from your real repos and chosen project'),
     ),
     el('div', { class: 'polish-grid' }, ...items.map(renderSuggestionCard)),
   );
