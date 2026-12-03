@@ -1,0 +1,13 @@
+dist
+coverage
+playwright-report
+test-results
+node_modules
+package-lock.json
+AGENTS.md
+docs/SPEC.md
+# Temporarily excluded while the UI workstream builds these paths in parallel (see docs/DECISIONS.md).
+src/ui
+src/styles
+public
+docs/DESIGN.md
