@@ -133,7 +133,10 @@ test.describe('NextMove end-to-end journeys', () => {
     await expect(page.getByText('Campus Events API')).toBeVisible();
     await page.getByRole('button', { name: 'Next: Opportunities radar' }).click();
     await page.getByRole('button', { name: 'Find live now' }).click();
-    await expect(page.getByText('No live listings matched right now')).toBeVisible();
+    await expect(
+      page.getByText('Live search is unavailable right now. Showing the curated radar only.'),
+    ).toBeVisible();
+    await expect(page.getByText('No live listings matched right now')).toHaveCount(0);
   });
 
   test('exports and re-imports JSON state cleanly', async ({ page }) => {
@@ -289,8 +292,54 @@ test.describe('NextMove end-to-end journeys', () => {
     await expect(page.getByText('Curated fallback').first()).toBeVisible();
     await expect(aiBadge).toContainText('AI: live');
 
-    // 3rd consecutive fallback (/api/polish) -> badge finally flips to AI: offline fallback
+    // /api/live returning fallback notice shows the server notice and does NOT flip the global AI badge
+    await page.route('**/api/live', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          source: 'fallback',
+          results: [],
+          notice: 'Live search is unavailable right now. Showing the curated radar only.',
+        }),
+      });
+    });
+    await stepper.locator('[data-step="opportunities"]').click();
+    await page.getByRole('button', { name: 'Find live now' }).click();
+    await expect(
+      page.getByText('Live search is unavailable right now. Showing the curated radar only.'),
+    ).toBeVisible();
+    await expect(aiBadge).toContainText('AI: live');
+
+    // /api/live returning source "ai" with zero results shows "No live listings matched right now"
+    await page.route('**/api/live', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ source: 'ai', results: [] }),
+      });
+    });
+    await page.getByRole('button', { name: 'Find live now' }).click();
+    await expect(page.getByText('No live listings matched right now')).toBeVisible();
+
+    // Re-trigger 3 consecutive non-live fallbacks -> badge flips to AI: offline fallback
+    await stepper.locator('[data-step="gap"]').click();
+    await page.getByRole('button', { name: 'Refresh explanations' }).click();
+    await page.route('**/api/week', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          source: 'fallback',
+          tasks: [
+            { id: 't1', category: 'learn', title: 'Task 1', detail: 'Detail 1', minutes: 60 },
+          ],
+        }),
+      });
+    });
     await stepper.locator('[data-step="polish"]').click();
+    await expect(aiBadge).toContainText('AI: live');
+    await stepper.locator('[data-step="week"]').click();
     await expect(aiBadge).toContainText('AI: offline fallback');
   });
 });

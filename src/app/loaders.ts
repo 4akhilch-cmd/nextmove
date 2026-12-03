@@ -254,6 +254,18 @@ export async function loadMatchBoost(ctx: AppContext): Promise<void> {
   }
 }
 
+/** Maps raw `/api/live` results into display-ready `LiveResultVM` items. */
+function mapLiveResults(
+  items: readonly { title: string; summary: string; sourceUrl: string; sourceLabel: string }[],
+) {
+  return items.map(({ title, summary, sourceUrl, sourceLabel }) => ({
+    title,
+    summary,
+    sourceUrl,
+    sourceLabel,
+  }));
+}
+
 /** Runs `/api/live` Google Search grounded opportunity lookup. */
 export async function loadLiveSearch(ctx: AppContext): Promise<void> {
   ctx.runtime = {
@@ -270,18 +282,14 @@ export async function loadLiveSearch(ctx: AppContext): Promise<void> {
       year: ctx.state.profile.year ?? 2,
       interests: [...ctx.state.profile.interests],
     });
-    ctx.setAiFromSource(res.source);
+    if (res.source === 'ai') ctx.setAiFromSource('ai');
     ctx.runtime = {
       ...ctx.runtime,
       liveOpportunities: {
         status: 'ready',
         source: res.source,
-        data: res.results.map((item) => ({
-          title: item.title,
-          summary: item.summary,
-          sourceUrl: item.sourceUrl,
-          sourceLabel: item.sourceLabel,
-        })),
+        ...(res.notice ? { notice: res.notice } : {}),
+        data: mapLiveResults(res.results),
       },
     };
   } catch {

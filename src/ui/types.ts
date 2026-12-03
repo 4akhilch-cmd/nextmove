@@ -51,7 +51,12 @@ export interface ChoiceVM {
 export type Loadable<T> =
   | { readonly status: 'idle' }
   | { readonly status: 'loading'; readonly label: string }
-  | { readonly status: 'ready'; readonly data: T; readonly source: ContentSource }
+  | {
+      readonly status: 'ready';
+      readonly data: T;
+      readonly source: ContentSource;
+      readonly notice?: string;
+    }
   | { readonly status: 'error'; readonly message: string };
 
 /** One entry in the stepper. */

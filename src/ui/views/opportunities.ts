@@ -137,6 +137,20 @@ function renderLiveCard(item: LiveResultVM, idx: number): HTMLElement {
   });
 }
 
+/** Renders the empty state for `/api/live` (fallback notice vs AI zero-match). */
+function renderLiveEmpty(source: 'ai' | 'fallback', notice?: string): HTMLDivElement {
+  if (source === 'fallback') {
+    return renderEmptyState({
+      title: 'Live search unavailable',
+      message: notice ?? 'Live search is unavailable right now. Showing the curated radar only.',
+    });
+  }
+  return renderEmptyState({
+    title: 'No live listings matched right now',
+    message: 'Use the curated radar above to set reminders for upcoming recurring windows.',
+  });
+}
+
 /** Renders the live-search results body (idle / loading / ready / error). */
 function renderLiveBody(live: OpportunitiesVM['live']): HTMLElement | null {
   if (live.status === 'idle') return null;
@@ -156,10 +170,7 @@ function renderLiveBody(live: OpportunitiesVM['live']): HTMLElement | null {
     });
   }
   if (live.data.length === 0) {
-    return renderEmptyState({
-      title: 'No live listings matched right now',
-      message: 'Use the curated radar above to set reminders for upcoming recurring windows.',
-    });
+    return renderLiveEmpty(live.source, live.notice);
   }
   return el(
     'div',
