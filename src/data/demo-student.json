@@ -1,0 +1,111 @@
+{
+  "persona": {
+    "city": "Hyderabad",
+    "degree": "B.Tech Computer Science and Engineering, 2nd year",
+    "quote": "I know some Python and did a college project. I don't know which role to aim for, which skills I'm missing, which projects to build, which hackathons to join, or how to get my first internship."
+  },
+  "profile": {
+    "name": "Riya",
+    "year": 2,
+    "weeklyHours": 8,
+    "targetRole": "backend",
+    "interests": ["apis", "hackathons", "open-source"],
+    "githubUsername": "riya-codes-demo",
+    "selfRatings": {
+      "rest-apis": "learning",
+      "sql-databases": "learning",
+      "dsa": "learning",
+      "linux-shell": "learning",
+      "testing": "none",
+      "docker": "none"
+    }
+  },
+  "github": {
+    "capturedAt": "2026-11-28T10:00:00Z",
+    "user": {
+      "login": "riya-codes-demo",
+      "name": "Riya (demo student)",
+      "html_url": "https://github.com/riya-codes-demo",
+      "public_repos": 7
+    },
+    "repos": [
+      {
+        "name": "dsa-practice",
+        "fork": false,
+        "language": "C++",
+        "topics": ["dsa", "leetcode", "cpp"],
+        "stargazers_count": 1,
+        "pushed_at": "2026-11-25T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/dsa-practice",
+        "description": "My daily LeetCode and GFG solutions in C++, organised by topic."
+      },
+      {
+        "name": "flask-library-api",
+        "fork": false,
+        "language": "Python",
+        "topics": ["flask", "rest-api", "sqlite"],
+        "stargazers_count": 3,
+        "pushed_at": "2026-11-16T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/flask-library-api",
+        "description": "A small Flask REST API to issue and return library books, with SQLite."
+      },
+      {
+        "name": "riya-portfolio",
+        "fork": false,
+        "language": "HTML",
+        "topics": ["portfolio"],
+        "stargazers_count": 0,
+        "pushed_at": "2026-09-29T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/riya-portfolio",
+        "description": "Personal portfolio site."
+      },
+      {
+        "name": "weather-cli",
+        "fork": false,
+        "language": "Python",
+        "topics": ["weather", "openweathermap-api"],
+        "stargazers_count": 0,
+        "pushed_at": "2026-07-01T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/weather-cli",
+        "description": "Command-line weather lookup using the OpenWeatherMap API."
+      },
+      {
+        "name": "campus-canteen-system",
+        "fork": false,
+        "language": "Python",
+        "topics": ["college-project", "tkinter", "mysql"],
+        "stargazers_count": 2,
+        "pushed_at": "2026-05-12T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/campus-canteen-system",
+        "description": "First-year college project: canteen ordering system with Tkinter and MySQL."
+      },
+      {
+        "name": "public-apis",
+        "fork": true,
+        "language": "Python",
+        "topics": [],
+        "stargazers_count": 0,
+        "pushed_at": "2026-03-10T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/public-apis",
+        "description": "A collective list of free APIs (fork)."
+      },
+      {
+        "name": "js-todo-app",
+        "fork": false,
+        "language": "JavaScript",
+        "topics": ["javascript"],
+        "stargazers_count": 0,
+        "pushed_at": "2026-01-31T10:00:00Z",
+        "html_url": "https://github.com/riya-codes-demo/js-todo-app",
+        "description": "To-do list in vanilla JavaScript with localStorage."
+      }
+    ],
+    "readmeRepos": [
+      "dsa-practice",
+      "flask-library-api",
+      "weather-cli",
+      "campus-canteen-system",
+      "public-apis"
+    ]
+  }
+}

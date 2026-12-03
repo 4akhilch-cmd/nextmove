@@ -1,0 +1,1431 @@
+[
+  {
+    "id": "backend",
+    "title": "Backend Developer",
+    "summary": "Builds the APIs, databases and services that power apps: data modelling, business logic, security and reliability.",
+    "interests": ["apis", "cloud", "open-source"],
+    "source": "https://roadmap.sh/backend",
+    "skills": [
+      {
+        "id": "backend-language",
+        "name": "A backend language",
+        "weight": 3,
+        "languages": [
+          "Python",
+          "Java",
+          "Go",
+          "JavaScript",
+          "TypeScript",
+          "C#",
+          "Kotlin",
+          "Rust",
+          "PHP",
+          "Ruby"
+        ],
+        "topics": [],
+        "learn": [
+          {
+            "title": "The Python tutorial (official)",
+            "url": "https://docs.python.org/3/tutorial/"
+          },
+          {
+            "title": "Node.js: Learn",
+            "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"
+          },
+          { "title": "A Tour of Go", "url": "https://go.dev/tour/" }
+        ]
+      },
+      {
+        "id": "rest-apis",
+        "name": "REST APIs",
+        "weight": 3,
+        "languages": [],
+        "topics": [
+          "rest-api",
+          "api",
+          "rest",
+          "flask",
+          "fastapi",
+          "django",
+          "django-rest-framework",
+          "express",
+          "spring-boot"
+        ],
+        "learn": [
+          { "title": "MDN: HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP" },
+          { "title": "roadmap.sh: API design", "url": "https://roadmap.sh/api-design" },
+          { "title": "FastAPI tutorial", "url": "https://fastapi.tiangolo.com/tutorial/" }
+        ]
+      },
+      {
+        "id": "sql-databases",
+        "name": "SQL and relational databases",
+        "weight": 3,
+        "languages": ["PLpgSQL", "TSQL", "PLSQL"],
+        "topics": [
+          "sql",
+          "postgresql",
+          "postgres",
+          "mysql",
+          "sqlite",
+          "database",
+          "sqlalchemy",
+          "orm",
+          "prisma"
+        ],
+        "learn": [
+          {
+            "title": "PostgreSQL tutorial (official docs)",
+            "url": "https://www.postgresql.org/docs/current/tutorial.html"
+          },
+          { "title": "roadmap.sh: SQL", "url": "https://roadmap.sh/sql" }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 2,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [
+          { "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" },
+          { "title": "roadmap.sh: Git and GitHub", "url": "https://roadmap.sh/git-github" }
+        ]
+      },
+      {
+        "id": "dsa",
+        "name": "Data structures and algorithms",
+        "weight": 2,
+        "languages": [],
+        "topics": [
+          "dsa",
+          "algorithms",
+          "data-structures",
+          "leetcode",
+          "competitive-programming",
+          "codeforces"
+        ],
+        "learn": [
+          {
+            "title": "roadmap.sh: Data structures and algorithms",
+            "url": "https://roadmap.sh/datastructures-and-algorithms"
+          }
+        ]
+      },
+      {
+        "id": "testing",
+        "name": "Automated testing",
+        "weight": 2,
+        "languages": [],
+        "topics": ["testing", "unit-testing", "pytest", "jest", "vitest", "junit", "tdd"],
+        "learn": [
+          {
+            "title": "pytest: Get started",
+            "url": "https://docs.pytest.org/en/stable/getting-started.html"
+          },
+          { "title": "Vitest guide", "url": "https://vitest.dev/guide/" }
+        ]
+      },
+      {
+        "id": "auth-security",
+        "name": "Authentication and API security",
+        "weight": 2,
+        "languages": [],
+        "topics": ["authentication", "jwt", "oauth", "oauth2", "security", "bcrypt"],
+        "learn": [
+          {
+            "title": "OWASP Authentication Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+          },
+          { "title": "OWASP API Security Top 10", "url": "https://owasp.org/API-Security/" }
+        ]
+      },
+      {
+        "id": "docker",
+        "name": "Docker and containers",
+        "weight": 2,
+        "languages": ["Dockerfile"],
+        "topics": ["docker", "docker-compose", "containers", "dockerfile"],
+        "learn": [
+          { "title": "Docker: Get started", "url": "https://docs.docker.com/get-started/" },
+          { "title": "roadmap.sh: Docker", "url": "https://roadmap.sh/docker" }
+        ]
+      },
+      {
+        "id": "linux-shell",
+        "name": "Linux and the shell",
+        "weight": 1,
+        "languages": ["Shell"],
+        "topics": ["linux", "bash", "shell", "shell-script", "command-line"],
+        "learn": [
+          { "title": "roadmap.sh: Linux", "url": "https://roadmap.sh/linux" },
+          { "title": "GNU Bash manual", "url": "https://www.gnu.org/software/bash/manual/" }
+        ]
+      },
+      {
+        "id": "system-design",
+        "name": "Caching and system design basics",
+        "weight": 1,
+        "languages": [],
+        "topics": [
+          "redis",
+          "caching",
+          "system-design",
+          "microservices",
+          "message-queue",
+          "kafka",
+          "rabbitmq"
+        ],
+        "learn": [
+          { "title": "roadmap.sh: System design", "url": "https://roadmap.sh/system-design" },
+          { "title": "Redis documentation", "url": "https://redis.io/docs/latest/" }
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "id": "backend-campus-events-api",
+        "title": "Campus Events API",
+        "pitch": "A secure REST API that lets college clubs publish fest events and students register, with roles and a real database.",
+        "skills": ["rest-apis", "sql-databases", "auth-security", "testing", "docker"],
+        "tags": ["apis", "web"],
+        "milestones": [
+          { "title": "Design the endpoints and database schema", "hours": 4 },
+          { "title": "Build CRUD endpoints with input validation", "hours": 6 },
+          { "title": "Add JWT login and role-based access", "hours": 5 },
+          { "title": "Write tests, add Docker and deploy", "hours": 6 }
+        ],
+        "recruiterSees": "A deployed, documented API with auth, tests and a schema diagram: proof you can ship a real backend.",
+        "readmeChecklist": [
+          "One-line description and live API link",
+          "Endpoint table with example requests",
+          "Database schema diagram",
+          "How to run locally with Docker",
+          "How to run the tests"
+        ]
+      },
+      {
+        "id": "backend-url-shortener",
+        "title": "URL Shortener with Analytics",
+        "pitch": "Shorten links, redirect fast and count clicks, with caching and rate limiting like a production service.",
+        "skills": ["backend-language", "rest-apis", "sql-databases", "system-design", "testing"],
+        "tags": ["apis", "cloud"],
+        "milestones": [
+          { "title": "Model links and click events", "hours": 3 },
+          { "title": "Build the shorten and redirect endpoints", "hours": 5 },
+          { "title": "Add Redis caching and rate limiting", "hours": 5 },
+          { "title": "Load-test, document and deploy", "hours": 5 }
+        ],
+        "recruiterSees": "Performance thinking: caching, rate limits and load-test numbers in the README.",
+        "readmeChecklist": [
+          "Architecture sketch (API, database, cache)",
+          "Load-test results with numbers",
+          "API reference",
+          "Setup and test commands"
+        ]
+      },
+      {
+        "id": "backend-issue-triage-bot",
+        "title": "GitHub Issue Triage Bot",
+        "pitch": "A webhook service that labels new issues in your repos by simple rules, built the way open-source maintainers need.",
+        "skills": ["rest-apis", "auth-security", "sql-databases", "testing", "docker"],
+        "tags": ["open-source", "apis"],
+        "milestones": [
+          { "title": "Receive webhooks and verify their signatures", "hours": 4 },
+          { "title": "Classify issues with simple keyword rules", "hours": 5 },
+          { "title": "Store events in SQLite with an admin endpoint", "hours": 5 },
+          { "title": "Test, containerise and run it on a free tier", "hours": 5 }
+        ],
+        "recruiterSees": "Real-world integration work: webhooks, signature checks and an open-source-friendly tool.",
+        "readmeChecklist": [
+          "What the bot does, with a screenshot of labelled issues",
+          "How to install it on a repo",
+          "Security notes on webhook signatures",
+          "Contributing guide"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frontend",
+    "title": "Frontend Developer",
+    "summary": "Builds the interfaces people use: accessible, fast, responsive web pages and apps.",
+    "interests": ["web", "ui-design"],
+    "source": "https://roadmap.sh/frontend",
+    "skills": [
+      {
+        "id": "html-css",
+        "name": "HTML and CSS",
+        "weight": 3,
+        "languages": ["HTML", "CSS", "SCSS"],
+        "topics": ["html", "css", "tailwindcss", "sass", "responsive-design"],
+        "learn": [
+          {
+            "title": "MDN: Learn web development",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+          },
+          { "title": "web.dev: Learn CSS", "url": "https://web.dev/learn/css" }
+        ]
+      },
+      {
+        "id": "javascript",
+        "name": "JavaScript",
+        "weight": 3,
+        "languages": ["JavaScript", "TypeScript"],
+        "topics": [],
+        "learn": [
+          {
+            "title": "MDN: JavaScript guide",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+          },
+          { "title": "roadmap.sh: JavaScript", "url": "https://roadmap.sh/javascript" }
+        ]
+      },
+      {
+        "id": "ui-framework",
+        "name": "A UI framework (React, Vue or Svelte)",
+        "weight": 3,
+        "languages": ["Vue", "Svelte"],
+        "topics": ["react", "reactjs", "nextjs", "vue", "vuejs", "svelte", "angular"],
+        "learn": [
+          { "title": "React: Learn", "url": "https://react.dev/learn" },
+          { "title": "Vue.js guide", "url": "https://vuejs.org/guide/introduction.html" }
+        ]
+      },
+      {
+        "id": "typescript",
+        "name": "TypeScript",
+        "weight": 2,
+        "languages": ["TypeScript"],
+        "topics": ["typescript"],
+        "learn": [
+          {
+            "title": "TypeScript handbook",
+            "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+          },
+          { "title": "roadmap.sh: TypeScript", "url": "https://roadmap.sh/typescript" }
+        ]
+      },
+      {
+        "id": "accessibility",
+        "name": "Web accessibility",
+        "weight": 2,
+        "languages": [],
+        "topics": ["accessibility", "a11y", "wcag"],
+        "learn": [
+          { "title": "web.dev: Learn accessibility", "url": "https://web.dev/learn/accessibility" },
+          {
+            "title": "MDN: Accessibility",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility"
+          }
+        ]
+      },
+      {
+        "id": "testing",
+        "name": "Automated testing",
+        "weight": 2,
+        "languages": [],
+        "topics": [
+          "testing",
+          "unit-testing",
+          "jest",
+          "vitest",
+          "playwright",
+          "cypress",
+          "testing-library"
+        ],
+        "learn": [
+          { "title": "Vitest guide", "url": "https://vitest.dev/guide/" },
+          { "title": "Playwright: Getting started", "url": "https://playwright.dev/docs/intro" }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 2,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [
+          { "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" },
+          { "title": "roadmap.sh: Git and GitHub", "url": "https://roadmap.sh/git-github" }
+        ]
+      },
+      {
+        "id": "web-performance",
+        "name": "Web performance",
+        "weight": 1,
+        "languages": [],
+        "topics": ["performance", "lighthouse", "pwa", "web-vitals"],
+        "learn": [
+          { "title": "web.dev: Learn performance", "url": "https://web.dev/learn/performance" }
+        ]
+      },
+      {
+        "id": "rest-apis",
+        "name": "REST APIs",
+        "weight": 1,
+        "languages": [],
+        "topics": ["rest-api", "api", "fetch-api", "axios"],
+        "learn": [
+          {
+            "title": "MDN: Using the Fetch API",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch"
+          },
+          { "title": "MDN: HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP" }
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "id": "frontend-accessible-timetable",
+        "title": "Accessible Class Timetable",
+        "pitch": "A responsive timetable for your section that works with a keyboard and a screen reader and remembers your filters.",
+        "skills": ["html-css", "javascript", "accessibility", "testing"],
+        "tags": ["web", "ui-design"],
+        "milestones": [
+          { "title": "Semantic layout and responsive grid", "hours": 4 },
+          { "title": "Filters and saved state in JavaScript", "hours": 5 },
+          { "title": "Keyboard and screen-reader pass (WCAG 2.2)", "hours": 4 },
+          { "title": "Component tests and a Lighthouse audit", "hours": 4 }
+        ],
+        "recruiterSees": "Clean semantic HTML, a perfect accessibility audit and tests: rare and valued in junior portfolios.",
+        "readmeChecklist": [
+          "Live demo link and screenshot",
+          "Accessibility features and audit score",
+          "How to run and test",
+          "What you would improve next"
+        ]
+      },
+      {
+        "id": "frontend-github-dashboard",
+        "title": "GitHub Profile Dashboard",
+        "pitch": "A typed React dashboard that turns any GitHub profile into charts of languages and activity, with graceful error states.",
+        "skills": ["ui-framework", "typescript", "rest-apis", "web-performance"],
+        "tags": ["web", "open-source"],
+        "milestones": [
+          { "title": "Scaffold the app with a typed API client", "hours": 4 },
+          { "title": "Build the repo list, charts and search", "hours": 6 },
+          { "title": "Handle loading, errors and rate limits", "hours": 4 },
+          { "title": "Optimise the bundle and deploy", "hours": 4 }
+        ],
+        "recruiterSees": "Real API integration with careful loading and error states, plus bundle-size numbers.",
+        "readmeChecklist": [
+          "Live demo and screenshot",
+          "Tech stack and why",
+          "Performance numbers (bundle size, Lighthouse)",
+          "Setup instructions"
+        ]
+      },
+      {
+        "id": "frontend-mini-design-system",
+        "title": "Mini Design System",
+        "pitch": "Design tokens and six accessible components with a docs page, the way product teams build UIs.",
+        "skills": ["html-css", "typescript", "ui-framework", "accessibility", "testing"],
+        "tags": ["ui-design", "web"],
+        "milestones": [
+          { "title": "Define colour, type and spacing tokens", "hours": 4 },
+          { "title": "Build six accessible components", "hours": 6 },
+          { "title": "Docs page with live examples", "hours": 4 },
+          { "title": "Unit tests and publish", "hours": 4 }
+        ],
+        "recruiterSees": "Systems thinking about UI: tokens, reusable components, docs and tests.",
+        "readmeChecklist": [
+          "Component gallery screenshot",
+          "Token reference",
+          "Accessibility notes per component",
+          "Install and usage example"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fullstack",
+    "title": "Full-Stack Developer",
+    "summary": "Builds complete products end to end: the interface, the API and the database, and ships them.",
+    "interests": ["web", "hackathons", "apis"],
+    "source": "https://roadmap.sh/full-stack",
+    "skills": [
+      {
+        "id": "javascript",
+        "name": "JavaScript",
+        "weight": 3,
+        "languages": ["JavaScript", "TypeScript"],
+        "topics": [],
+        "learn": [
+          {
+            "title": "MDN: JavaScript guide",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+          },
+          { "title": "roadmap.sh: JavaScript", "url": "https://roadmap.sh/javascript" }
+        ]
+      },
+      {
+        "id": "ui-framework",
+        "name": "A UI framework (React, Vue or Svelte)",
+        "weight": 3,
+        "languages": ["Vue", "Svelte"],
+        "topics": ["react", "reactjs", "nextjs", "vue", "vuejs", "svelte", "angular"],
+        "learn": [
+          { "title": "React: Learn", "url": "https://react.dev/learn" },
+          { "title": "Vue.js guide", "url": "https://vuejs.org/guide/introduction.html" }
+        ]
+      },
+      {
+        "id": "rest-apis",
+        "name": "REST APIs",
+        "weight": 3,
+        "languages": [],
+        "topics": [
+          "rest-api",
+          "api",
+          "rest",
+          "express",
+          "fastapi",
+          "flask",
+          "django",
+          "nextjs-api"
+        ],
+        "learn": [
+          { "title": "roadmap.sh: API design", "url": "https://roadmap.sh/api-design" },
+          { "title": "MDN: HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP" }
+        ]
+      },
+      {
+        "id": "html-css",
+        "name": "HTML and CSS",
+        "weight": 2,
+        "languages": ["HTML", "CSS", "SCSS"],
+        "topics": ["html", "css", "tailwindcss", "sass", "responsive-design"],
+        "learn": [
+          {
+            "title": "MDN: Learn web development",
+            "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+          },
+          { "title": "web.dev: Learn CSS", "url": "https://web.dev/learn/css" }
+        ]
+      },
+      {
+        "id": "backend-language",
+        "name": "A backend language",
+        "weight": 2,
+        "languages": [
+          "Python",
+          "Java",
+          "Go",
+          "JavaScript",
+          "TypeScript",
+          "C#",
+          "Kotlin",
+          "Rust",
+          "PHP",
+          "Ruby"
+        ],
+        "topics": [],
+        "learn": [
+          {
+            "title": "Node.js: Learn",
+            "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"
+          },
+          {
+            "title": "The Python tutorial (official)",
+            "url": "https://docs.python.org/3/tutorial/"
+          }
+        ]
+      },
+      {
+        "id": "sql-databases",
+        "name": "SQL and relational databases",
+        "weight": 2,
+        "languages": ["PLpgSQL", "TSQL", "PLSQL"],
+        "topics": [
+          "sql",
+          "postgresql",
+          "postgres",
+          "mysql",
+          "sqlite",
+          "database",
+          "sqlalchemy",
+          "orm",
+          "prisma"
+        ],
+        "learn": [
+          {
+            "title": "PostgreSQL tutorial (official docs)",
+            "url": "https://www.postgresql.org/docs/current/tutorial.html"
+          },
+          { "title": "roadmap.sh: SQL", "url": "https://roadmap.sh/sql" }
+        ]
+      },
+      {
+        "id": "auth-security",
+        "name": "Authentication and API security",
+        "weight": 2,
+        "languages": [],
+        "topics": ["authentication", "jwt", "oauth", "oauth2", "security", "bcrypt"],
+        "learn": [
+          {
+            "title": "OWASP Authentication Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+          }
+        ]
+      },
+      {
+        "id": "testing",
+        "name": "Automated testing",
+        "weight": 2,
+        "languages": [],
+        "topics": ["testing", "unit-testing", "jest", "vitest", "pytest", "playwright", "cypress"],
+        "learn": [
+          { "title": "Vitest guide", "url": "https://vitest.dev/guide/" },
+          { "title": "Playwright: Getting started", "url": "https://playwright.dev/docs/intro" }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 2,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [
+          { "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" },
+          { "title": "roadmap.sh: Git and GitHub", "url": "https://roadmap.sh/git-github" }
+        ]
+      },
+      {
+        "id": "docker",
+        "name": "Docker and containers",
+        "weight": 1,
+        "languages": ["Dockerfile"],
+        "topics": ["docker", "docker-compose", "containers", "dockerfile"],
+        "learn": [{ "title": "Docker: Get started", "url": "https://docs.docker.com/get-started/" }]
+      }
+    ],
+    "projects": [
+      {
+        "id": "fullstack-hackathon-team-finder",
+        "title": "Hackathon Team Finder",
+        "pitch": "Students list their skills, browse teams for upcoming hackathons and request to join, with login and notifications.",
+        "skills": ["ui-framework", "rest-apis", "sql-databases", "auth-security"],
+        "tags": ["hackathons", "web"],
+        "milestones": [
+          { "title": "Data model and API for profiles and teams", "hours": 5 },
+          { "title": "Frontend to browse, filter and request to join", "hours": 6 },
+          { "title": "Login and join-request notifications", "hours": 5 },
+          { "title": "Tests and deployment", "hours": 4 }
+        ],
+        "recruiterSees": "A complete product with real users in mind: auth, relational data and a polished UI.",
+        "readmeChecklist": [
+          "Live demo and a 30-second GIF",
+          "Architecture diagram (UI, API, database)",
+          "Data model",
+          "Local setup and test commands"
+        ]
+      },
+      {
+        "id": "fullstack-expense-splitter",
+        "title": "Hostel Expense Splitter",
+        "pitch": "Track shared hostel expenses and compute the fewest payments to settle up, with a clean mobile-friendly UI.",
+        "skills": ["javascript", "html-css", "backend-language", "sql-databases", "testing"],
+        "tags": ["web", "apis"],
+        "milestones": [
+          { "title": "Schema for groups, expenses and settlements", "hours": 3 },
+          { "title": "API with a settle-up algorithm", "hours": 5 },
+          { "title": "Responsive UI with forms", "hours": 5 },
+          { "title": "Tests, seed data and deployment", "hours": 4 }
+        ],
+        "recruiterSees": "An algorithm solving a real problem, tested, behind a usable interface.",
+        "readmeChecklist": [
+          "Problem statement and screenshot",
+          "How the settle-up algorithm works",
+          "API reference",
+          "How to run the tests"
+        ]
+      },
+      {
+        "id": "fullstack-offline-notes",
+        "title": "Offline-First Study Notes",
+        "pitch": "A notes app that works offline and syncs when you are back online, with tags and search.",
+        "skills": ["ui-framework", "rest-apis", "docker", "testing", "git"],
+        "tags": ["web", "cloud"],
+        "milestones": [
+          { "title": "Notes editor with local storage", "hours": 4 },
+          { "title": "Sync API with conflict handling", "hours": 6 },
+          { "title": "Search and tags", "hours": 4 },
+          { "title": "Docker, tests and deployment", "hours": 4 }
+        ],
+        "recruiterSees": "Thoughtful engineering trade-offs: offline support, sync conflicts and a containerised backend.",
+        "readmeChecklist": [
+          "Demo link and screenshots",
+          "How sync and conflicts work",
+          "Run with Docker",
+          "Known limitations"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data-ml",
+    "title": "Data Scientist / ML Engineer",
+    "summary": "Turns data into insight and models: cleaning data, statistics, machine learning and responsible deployment.",
+    "interests": ["ai-ml", "data", "research"],
+    "source": "https://roadmap.sh/ai-data-scientist",
+    "skills": [
+      {
+        "id": "python",
+        "name": "Python",
+        "weight": 3,
+        "languages": ["Python", "Jupyter Notebook"],
+        "topics": [],
+        "learn": [
+          {
+            "title": "The Python tutorial (official)",
+            "url": "https://docs.python.org/3/tutorial/"
+          },
+          { "title": "roadmap.sh: Python", "url": "https://roadmap.sh/python" }
+        ]
+      },
+      {
+        "id": "pandas-numpy",
+        "name": "Data wrangling with pandas and NumPy",
+        "weight": 3,
+        "languages": [],
+        "topics": ["pandas", "numpy", "data-analysis", "data-cleaning", "eda"],
+        "learn": [
+          {
+            "title": "pandas: Getting started",
+            "url": "https://pandas.pydata.org/docs/getting_started/index.html"
+          },
+          { "title": "NumPy: Learn", "url": "https://numpy.org/learn/" }
+        ]
+      },
+      {
+        "id": "ml-fundamentals",
+        "name": "Machine learning fundamentals",
+        "weight": 3,
+        "languages": [],
+        "topics": ["machine-learning", "scikit-learn", "sklearn", "classification", "regression"],
+        "learn": [
+          {
+            "title": "Google Machine Learning Crash Course",
+            "url": "https://developers.google.com/machine-learning/crash-course"
+          },
+          {
+            "title": "scikit-learn: Getting started",
+            "url": "https://scikit-learn.org/stable/getting_started.html"
+          }
+        ]
+      },
+      {
+        "id": "statistics",
+        "name": "Statistics and probability",
+        "weight": 2,
+        "languages": [],
+        "topics": ["statistics", "probability", "hypothesis-testing", "statistical-analysis"],
+        "learn": [
+          {
+            "title": "NIST/SEMATECH e-Handbook of Statistical Methods",
+            "url": "https://www.itl.nist.gov/div898/handbook/"
+          },
+          {
+            "title": "roadmap.sh: AI and data scientist",
+            "url": "https://roadmap.sh/ai-data-scientist"
+          }
+        ]
+      },
+      {
+        "id": "deep-learning",
+        "name": "Deep learning",
+        "weight": 2,
+        "languages": [],
+        "topics": [
+          "deep-learning",
+          "pytorch",
+          "tensorflow",
+          "keras",
+          "neural-network",
+          "computer-vision",
+          "nlp"
+        ],
+        "learn": [
+          { "title": "PyTorch tutorials", "url": "https://pytorch.org/tutorials/" },
+          { "title": "TensorFlow tutorials", "url": "https://www.tensorflow.org/tutorials" }
+        ]
+      },
+      {
+        "id": "sql-databases",
+        "name": "SQL and relational databases",
+        "weight": 2,
+        "languages": ["PLpgSQL", "TSQL", "PLSQL"],
+        "topics": ["sql", "postgresql", "postgres", "mysql", "sqlite", "database", "bigquery"],
+        "learn": [
+          {
+            "title": "PostgreSQL tutorial (official docs)",
+            "url": "https://www.postgresql.org/docs/current/tutorial.html"
+          },
+          { "title": "roadmap.sh: SQL", "url": "https://roadmap.sh/sql" }
+        ]
+      },
+      {
+        "id": "data-viz",
+        "name": "Data visualisation",
+        "weight": 1,
+        "languages": [],
+        "topics": ["data-visualization", "matplotlib", "seaborn", "plotly", "dashboard"],
+        "learn": [
+          {
+            "title": "Matplotlib tutorials",
+            "url": "https://matplotlib.org/stable/tutorials/index.html"
+          }
+        ]
+      },
+      {
+        "id": "llm-apps",
+        "name": "LLM and generative AI apps",
+        "weight": 1,
+        "languages": [],
+        "topics": ["llm", "generative-ai", "gemini", "rag", "langchain", "prompt-engineering"],
+        "learn": [
+          { "title": "Gemini API documentation", "url": "https://ai.google.dev/gemini-api/docs" },
+          {
+            "title": "roadmap.sh: Prompt engineering",
+            "url": "https://roadmap.sh/prompt-engineering"
+          }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 1,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [{ "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" }]
+      }
+    ],
+    "projects": [
+      {
+        "id": "data-ml-placement-insights",
+        "title": "Placement Trends Analysis",
+        "pitch": "Clean a public education or jobs dataset, test two clear hypotheses and publish the findings with charts.",
+        "skills": ["python", "pandas-numpy", "statistics", "data-viz"],
+        "tags": ["data", "research"],
+        "milestones": [
+          { "title": "Find and clean a public dataset", "hours": 4 },
+          { "title": "Exploratory analysis with pandas", "hours": 5 },
+          { "title": "Test two hypotheses with statistics", "hours": 4 },
+          { "title": "Publish the notebook and charts", "hours": 3 }
+        ],
+        "recruiterSees": "Clear questions, honest statistics and readable charts: the core of data work.",
+        "readmeChecklist": [
+          "Dataset source and licence",
+          "Key findings in three bullet points",
+          "Charts embedded in the README",
+          "How to reproduce the notebook"
+        ]
+      },
+      {
+        "id": "data-ml-crop-disease-classifier",
+        "title": "Crop Disease Image Classifier",
+        "pitch": "Fine-tune a small vision model on a public leaf-disease dataset and explain where it fails.",
+        "skills": ["python", "deep-learning", "ml-fundamentals", "git"],
+        "tags": ["ai-ml", "social-impact"],
+        "milestones": [
+          { "title": "Prepare a public image dataset", "hours": 4 },
+          { "title": "Baseline with transfer learning", "hours": 6 },
+          { "title": "Evaluate with a confusion matrix", "hours": 4 },
+          { "title": "Simple demo app and a model card", "hours": 5 }
+        ],
+        "recruiterSees": "An end-to-end ML project with honest evaluation and a model card, not just accuracy.",
+        "readmeChecklist": [
+          "Problem and dataset",
+          "Results table and confusion matrix",
+          "Model card with limitations",
+          "Demo link or GIF"
+        ]
+      },
+      {
+        "id": "data-ml-syllabus-rag",
+        "title": "Syllabus Q&A with Retrieval",
+        "pitch": "Answer questions about your course syllabus with retrieval-augmented generation and visible citations.",
+        "skills": ["python", "llm-apps", "ml-fundamentals", "sql-databases"],
+        "tags": ["ai-ml", "apis"],
+        "milestones": [
+          { "title": "Chunk and embed the syllabus documents", "hours": 4 },
+          { "title": "Retrieval with similarity search", "hours": 5 },
+          { "title": "Answer generation with citations", "hours": 5 },
+          { "title": "Evaluate answers and write a model card", "hours": 4 }
+        ],
+        "recruiterSees": "Modern LLM engineering with evaluation and citations, built responsibly.",
+        "readmeChecklist": [
+          "Architecture diagram",
+          "Evaluation method and results",
+          "Safety and limitation notes",
+          "Setup with environment variables"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "android",
+    "title": "Android Developer",
+    "summary": "Builds native Android apps with Kotlin and Jetpack Compose: UI, local data, networking and architecture.",
+    "interests": ["mobile", "ui-design"],
+    "source": "https://roadmap.sh/android",
+    "skills": [
+      {
+        "id": "kotlin",
+        "name": "Kotlin",
+        "weight": 3,
+        "languages": ["Kotlin"],
+        "topics": ["kotlin"],
+        "learn": [
+          {
+            "title": "Kotlin: Get started",
+            "url": "https://kotlinlang.org/docs/getting-started.html"
+          },
+          { "title": "Kotlin for Android", "url": "https://developer.android.com/kotlin" }
+        ]
+      },
+      {
+        "id": "android-fundamentals",
+        "name": "Android app fundamentals",
+        "weight": 3,
+        "languages": [],
+        "topics": ["android", "android-app", "android-application", "android-studio"],
+        "learn": [
+          {
+            "title": "Android Basics with Compose (free course)",
+            "url": "https://developer.android.com/courses/android-basics-compose/course"
+          },
+          { "title": "roadmap.sh: Android", "url": "https://roadmap.sh/android" }
+        ]
+      },
+      {
+        "id": "jetpack-compose",
+        "name": "Jetpack Compose",
+        "weight": 3,
+        "languages": [],
+        "topics": ["jetpack-compose", "compose", "material-design", "material3"],
+        "learn": [
+          {
+            "title": "Jetpack Compose documentation",
+            "url": "https://developer.android.com/develop/ui/compose/documentation"
+          }
+        ]
+      },
+      {
+        "id": "app-architecture",
+        "name": "App architecture (MVVM and DI)",
+        "weight": 2,
+        "languages": [],
+        "topics": ["mvvm", "clean-architecture", "hilt", "dagger", "koin"],
+        "learn": [
+          {
+            "title": "Guide to app architecture",
+            "url": "https://developer.android.com/topic/architecture"
+          }
+        ]
+      },
+      {
+        "id": "local-storage",
+        "name": "Local data (Room and DataStore)",
+        "weight": 2,
+        "languages": [],
+        "topics": ["room", "room-database", "datastore", "sqlite"],
+        "learn": [
+          {
+            "title": "Save data with Room",
+            "url": "https://developer.android.com/training/data-storage/room"
+          }
+        ]
+      },
+      {
+        "id": "rest-apis",
+        "name": "REST APIs",
+        "weight": 2,
+        "languages": [],
+        "topics": ["rest-api", "api", "retrofit", "okhttp", "ktor"],
+        "learn": [
+          {
+            "title": "Get data from the internet (Android Basics)",
+            "url": "https://developer.android.com/codelabs/basic-android-kotlin-compose-getting-data-internet"
+          },
+          { "title": "MDN: HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP" }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 2,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [
+          { "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" },
+          { "title": "roadmap.sh: Git and GitHub", "url": "https://roadmap.sh/git-github" }
+        ]
+      },
+      {
+        "id": "testing",
+        "name": "Automated testing",
+        "weight": 1,
+        "languages": [],
+        "topics": ["testing", "unit-testing", "junit", "espresso", "mockk"],
+        "learn": [
+          {
+            "title": "Fundamentals of testing Android apps",
+            "url": "https://developer.android.com/training/testing/fundamentals"
+          }
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "id": "android-attendance-tracker",
+        "title": "Attendance Tracker",
+        "pitch": "Track attendance per subject and get a warning before you drop below 75%, fully offline.",
+        "skills": ["kotlin", "jetpack-compose", "local-storage", "app-architecture"],
+        "tags": ["mobile"],
+        "milestones": [
+          { "title": "Compose UI for subjects and classes", "hours": 5 },
+          { "title": "Room database and a repository layer", "hours": 5 },
+          { "title": "Low-attendance alerts with WorkManager", "hours": 4 },
+          { "title": "UI tests and a release build", "hours": 4 }
+        ],
+        "recruiterSees": "A real app students would install, with clean architecture and offline data.",
+        "readmeChecklist": [
+          "Screenshots in light and dark mode",
+          "Architecture diagram (UI, ViewModel, repository)",
+          "APK or Play Store link",
+          "How to build and test"
+        ]
+      },
+      {
+        "id": "android-campus-bus-timings",
+        "title": "Campus Bus Timings",
+        "pitch": "Show live or scheduled campus bus timings from an API, cached for offline use, with favourite stops.",
+        "skills": ["kotlin", "rest-apis", "app-architecture", "testing"],
+        "tags": ["mobile", "apis"],
+        "milestones": [
+          { "title": "Fetch timings with Retrofit", "hours": 4 },
+          { "title": "MVVM with an offline cache", "hours": 5 },
+          { "title": "Favourite stops and notifications", "hours": 4 },
+          { "title": "Unit tests and a release build", "hours": 4 }
+        ],
+        "recruiterSees": "Networking, caching and testing done the recommended Android way.",
+        "readmeChecklist": [
+          "Screenshots",
+          "API used and how errors are handled",
+          "Test coverage notes",
+          "Build instructions"
+        ]
+      },
+      {
+        "id": "android-habit-widget",
+        "title": "Habit Tracker with Widget",
+        "pitch": "A habit tracker with streaks and a home-screen widget, designed to be accessible.",
+        "skills": ["kotlin", "jetpack-compose", "local-storage", "git"],
+        "tags": ["mobile", "ui-design"],
+        "milestones": [
+          { "title": "Habit list and streak logic", "hours": 4 },
+          { "title": "Persist habits with Room or DataStore", "hours": 4 },
+          { "title": "Home-screen widget with Glance", "hours": 5 },
+          { "title": "Accessibility pass and screenshots", "hours": 3 }
+        ],
+        "recruiterSees": "Polished UI work and platform features (widgets) beyond a basic app.",
+        "readmeChecklist": [
+          "Screenshots and widget GIF",
+          "Accessibility checklist",
+          "Tech stack",
+          "Install instructions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloud-devops",
+    "title": "Cloud / DevOps Engineer",
+    "summary": "Automates how software is built, shipped and run: Linux, containers, CI/CD, cloud platforms and monitoring.",
+    "interests": ["cloud", "devops", "open-source"],
+    "source": "https://roadmap.sh/devops",
+    "skills": [
+      {
+        "id": "linux-shell",
+        "name": "Linux and the shell",
+        "weight": 3,
+        "languages": ["Shell"],
+        "topics": ["linux", "bash", "shell", "shell-script", "command-line"],
+        "learn": [
+          { "title": "roadmap.sh: Linux", "url": "https://roadmap.sh/linux" },
+          { "title": "GNU Bash manual", "url": "https://www.gnu.org/software/bash/manual/" }
+        ]
+      },
+      {
+        "id": "docker",
+        "name": "Docker and containers",
+        "weight": 3,
+        "languages": ["Dockerfile"],
+        "topics": ["docker", "docker-compose", "containers", "dockerfile"],
+        "learn": [
+          { "title": "Docker: Get started", "url": "https://docs.docker.com/get-started/" },
+          { "title": "roadmap.sh: Docker", "url": "https://roadmap.sh/docker" }
+        ]
+      },
+      {
+        "id": "ci-cd",
+        "name": "CI/CD pipelines",
+        "weight": 3,
+        "languages": [],
+        "topics": [
+          "ci-cd",
+          "cicd",
+          "github-actions",
+          "jenkins",
+          "gitlab-ci",
+          "continuous-integration"
+        ],
+        "learn": [
+          { "title": "GitHub Actions documentation", "url": "https://docs.github.com/en/actions" },
+          { "title": "roadmap.sh: DevOps", "url": "https://roadmap.sh/devops" }
+        ]
+      },
+      {
+        "id": "cloud-platform",
+        "name": "A cloud platform (Google Cloud, AWS or Azure)",
+        "weight": 3,
+        "languages": [],
+        "topics": ["gcp", "google-cloud", "aws", "azure", "cloud-run", "firebase", "serverless"],
+        "learn": [
+          { "title": "Google Cloud Skills Boost", "url": "https://www.cloudskillsboost.google/" },
+          {
+            "title": "Google Cloud: Get started",
+            "url": "https://cloud.google.com/docs/get-started"
+          }
+        ]
+      },
+      {
+        "id": "kubernetes",
+        "name": "Kubernetes",
+        "weight": 2,
+        "languages": [],
+        "topics": ["kubernetes", "k8s", "helm", "minikube"],
+        "learn": [
+          {
+            "title": "Kubernetes basics tutorial",
+            "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/"
+          },
+          { "title": "roadmap.sh: Kubernetes", "url": "https://roadmap.sh/kubernetes" }
+        ]
+      },
+      {
+        "id": "iac",
+        "name": "Infrastructure as code",
+        "weight": 2,
+        "languages": ["HCL"],
+        "topics": ["terraform", "iac", "infrastructure-as-code", "ansible", "pulumi"],
+        "learn": [
+          {
+            "title": "Terraform tutorials",
+            "url": "https://developer.hashicorp.com/terraform/tutorials"
+          }
+        ]
+      },
+      {
+        "id": "networking-basics",
+        "name": "Networking fundamentals",
+        "weight": 2,
+        "languages": [],
+        "topics": ["networking", "dns", "tcp-ip", "nginx", "load-balancer", "http"],
+        "learn": [
+          {
+            "title": "Cloudflare Learning Center: What is DNS?",
+            "url": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+          },
+          { "title": "MDN: HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP" }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 2,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [
+          { "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" },
+          { "title": "roadmap.sh: Git and GitHub", "url": "https://roadmap.sh/git-github" }
+        ]
+      },
+      {
+        "id": "monitoring",
+        "name": "Monitoring and observability",
+        "weight": 1,
+        "languages": [],
+        "topics": ["monitoring", "observability", "prometheus", "grafana", "logging"],
+        "learn": [
+          {
+            "title": "Prometheus: Overview",
+            "url": "https://prometheus.io/docs/introduction/overview/"
+          }
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "id": "cloud-devops-cicd-pipeline",
+        "title": "CI/CD Pipeline to Cloud Run",
+        "pitch": "Containerise a small web app and ship it automatically to Google Cloud Run on every merge, with rollbacks.",
+        "skills": ["ci-cd", "docker", "git", "cloud-platform"],
+        "tags": ["devops", "cloud"],
+        "milestones": [
+          { "title": "Containerise a small web app", "hours": 4 },
+          { "title": "GitHub Actions for lint, test and build", "hours": 4 },
+          { "title": "Deploy to Cloud Run on every merge", "hours": 5 },
+          { "title": "Add rollbacks and a status badge", "hours": 3 }
+        ],
+        "recruiterSees": "A working delivery pipeline you can demo live: the everyday job of a DevOps engineer.",
+        "readmeChecklist": [
+          "Pipeline diagram",
+          "Status badge and live URL",
+          "How rollbacks work",
+          "Cost and clean-up notes"
+        ]
+      },
+      {
+        "id": "cloud-devops-k8s-monitoring",
+        "title": "Kubernetes with Monitoring",
+        "pitch": "Run an app on a local Kubernetes cluster with Helm, then add Prometheus metrics, Grafana dashboards and alerts.",
+        "skills": ["kubernetes", "monitoring", "docker", "linux-shell"],
+        "tags": ["devops", "cloud"],
+        "milestones": [
+          { "title": "Local cluster with minikube or kind", "hours": 4 },
+          { "title": "Deploy the app with Helm", "hours": 5 },
+          { "title": "Prometheus metrics and Grafana dashboards", "hours": 5 },
+          { "title": "Alert rules and a runbook", "hours": 4 }
+        ],
+        "recruiterSees": "Hands-on Kubernetes and observability, documented like an on-call runbook.",
+        "readmeChecklist": [
+          "Cluster architecture diagram",
+          "Dashboard screenshots",
+          "Runbook for one alert",
+          "Setup script usage"
+        ]
+      },
+      {
+        "id": "cloud-devops-terraform-site",
+        "title": "Infrastructure-as-Code Static Site",
+        "pitch": "Provision hosting, CDN and DNS for a static site entirely with Terraform, applied from CI.",
+        "skills": ["iac", "cloud-platform", "networking-basics", "ci-cd"],
+        "tags": ["cloud", "devops"],
+        "milestones": [
+          { "title": "Terraform basics and remote state", "hours": 4 },
+          { "title": "Provision storage, CDN and DNS", "hours": 5 },
+          { "title": "Plan and apply from CI", "hours": 4 },
+          { "title": "Cost notes and a teardown script", "hours": 3 }
+        ],
+        "recruiterSees": "Reproducible infrastructure and cost awareness, which teams value highly.",
+        "readmeChecklist": [
+          "Resource diagram",
+          "terraform plan output example",
+          "Cost estimate",
+          "Teardown instructions"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cybersecurity",
+    "title": "Cybersecurity Analyst",
+    "summary": "Protects systems and data: networking, Linux, web security, cryptography and hands-on practice through CTFs.",
+    "interests": ["security", "competitive-programming"],
+    "source": "https://roadmap.sh/cyber-security",
+    "skills": [
+      {
+        "id": "networking-basics",
+        "name": "Networking fundamentals",
+        "weight": 3,
+        "languages": [],
+        "topics": ["networking", "dns", "tcp-ip", "nginx", "load-balancer", "http"],
+        "learn": [
+          {
+            "title": "Cloudflare Learning Center: What is DNS?",
+            "url": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+          },
+          { "title": "roadmap.sh: Cyber security", "url": "https://roadmap.sh/cyber-security" }
+        ]
+      },
+      {
+        "id": "linux-shell",
+        "name": "Linux and the shell",
+        "weight": 3,
+        "languages": ["Shell"],
+        "topics": ["linux", "bash", "shell", "shell-script", "command-line"],
+        "learn": [
+          { "title": "roadmap.sh: Linux", "url": "https://roadmap.sh/linux" },
+          { "title": "GNU Bash manual", "url": "https://www.gnu.org/software/bash/manual/" }
+        ]
+      },
+      {
+        "id": "web-security",
+        "name": "Web application security",
+        "weight": 3,
+        "languages": [],
+        "topics": [
+          "web-security",
+          "owasp",
+          "xss",
+          "sql-injection",
+          "csrf",
+          "bug-bounty",
+          "burp-suite"
+        ],
+        "learn": [
+          {
+            "title": "PortSwigger Web Security Academy (free)",
+            "url": "https://portswigger.net/web-security"
+          },
+          { "title": "OWASP Top 10", "url": "https://owasp.org/www-project-top-ten/" }
+        ]
+      },
+      {
+        "id": "python",
+        "name": "Python",
+        "weight": 2,
+        "languages": ["Python", "Jupyter Notebook"],
+        "topics": [],
+        "learn": [
+          {
+            "title": "The Python tutorial (official)",
+            "url": "https://docs.python.org/3/tutorial/"
+          },
+          { "title": "roadmap.sh: Python", "url": "https://roadmap.sh/python" }
+        ]
+      },
+      {
+        "id": "ctf",
+        "name": "CTF practice",
+        "weight": 2,
+        "languages": [],
+        "topics": ["ctf", "ctf-writeups", "capture-the-flag", "picoctf", "hackthebox", "tryhackme"],
+        "learn": [
+          { "title": "picoCTF (free practice by Carnegie Mellon)", "url": "https://picoctf.org/" }
+        ]
+      },
+      {
+        "id": "cryptography",
+        "name": "Cryptography basics",
+        "weight": 2,
+        "languages": [],
+        "topics": ["cryptography", "encryption", "hashing"],
+        "learn": [
+          {
+            "title": "OWASP Cryptographic Storage Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+          }
+        ]
+      },
+      {
+        "id": "security-tools",
+        "name": "Security tooling (Nmap, Wireshark)",
+        "weight": 2,
+        "languages": [],
+        "topics": ["nmap", "wireshark", "metasploit", "pentesting", "penetration-testing", "recon"],
+        "learn": [
+          {
+            "title": "Wireshark user's guide",
+            "url": "https://www.wireshark.org/docs/wsug_html_chunked/"
+          },
+          { "title": "Nmap reference guide", "url": "https://nmap.org/book/man.html" }
+        ]
+      },
+      {
+        "id": "auth-security",
+        "name": "Authentication and API security",
+        "weight": 1,
+        "languages": [],
+        "topics": ["authentication", "jwt", "oauth", "oauth2", "security", "bcrypt"],
+        "learn": [
+          {
+            "title": "OWASP Authentication Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+          },
+          { "title": "OWASP API Security Top 10", "url": "https://owasp.org/API-Security/" }
+        ]
+      },
+      {
+        "id": "git",
+        "name": "Git and GitHub",
+        "weight": 1,
+        "languages": [],
+        "topics": [],
+        "signal": "any-repo",
+        "learn": [{ "title": "Pro Git book (free)", "url": "https://git-scm.com/book/en/v2" }]
+      }
+    ],
+    "projects": [
+      {
+        "id": "cybersecurity-ctf-writeups",
+        "title": "CTF Write-up Portfolio",
+        "pitch": "Solve beginner picoCTF challenges and publish clear write-ups, automating at least one solve in Python.",
+        "skills": ["ctf", "cryptography", "linux-shell", "python"],
+        "tags": ["security", "competitive-programming"],
+        "milestones": [
+          { "title": "Solve five picoCTF beginner challenges", "hours": 5 },
+          { "title": "Write clear, reproducible write-ups", "hours": 4 },
+          { "title": "Automate one solve with Python", "hours": 4 },
+          { "title": "Publish with a lessons-learned index", "hours": 3 }
+        ],
+        "recruiterSees": "Proof of hands-on problem solving and the ability to explain security work clearly.",
+        "readmeChecklist": [
+          "Index of challenges by category",
+          "Tools used",
+          "One detailed featured write-up",
+          "Ethics statement"
+        ]
+      },
+      {
+        "id": "cybersecurity-web-vuln-lab",
+        "title": "Web Vulnerability Lab Report",
+        "pitch": "Run OWASP Juice Shop locally, find and document five vulnerabilities, then fix the same issues in a small app.",
+        "skills": ["web-security", "auth-security", "python", "networking-basics"],
+        "tags": ["security", "web"],
+        "milestones": [
+          { "title": "Set up OWASP Juice Shop locally", "hours": 3 },
+          { "title": "Find and document five issues", "hours": 6 },
+          { "title": "Write fixes in a small demo app", "hours": 5 },
+          { "title": "Report with severity and remediation", "hours": 4 }
+        ],
+        "recruiterSees": "A professional-style security report with severity ratings and verified fixes.",
+        "readmeChecklist": [
+          "Scope and safe-lab setup",
+          "Findings table with severity",
+          "Before and after code for each fix",
+          "References to OWASP guidance"
+        ]
+      },
+      {
+        "id": "cybersecurity-network-scanner",
+        "title": "Home Network Scanner",
+        "pitch": "A Python port and service scanner for your own lab network, compared against Nmap results.",
+        "skills": ["python", "networking-basics", "security-tools", "linux-shell"],
+        "tags": ["security"],
+        "milestones": [
+          { "title": "Port scanning with Python sockets", "hours": 4 },
+          { "title": "Compare results with Nmap", "hours": 4 },
+          { "title": "Service detection and a report output", "hours": 5 },
+          { "title": "Ethics note, tests and README", "hours": 3 }
+        ],
+        "recruiterSees": "Solid networking fundamentals and responsible tooling, documented with ethics in mind.",
+        "readmeChecklist": [
+          "Legal and ethical use notice",
+          "Sample report output",
+          "Comparison with Nmap",
+          "Install and usage"
+        ]
+      }
+    ]
+  }
+]
