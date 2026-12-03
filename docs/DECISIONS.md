@@ -15,6 +15,13 @@ This document records deliberate choices made where `docs/SPEC.md` left implemen
 - **Live GitHub lookup rate-limit safety (`src/app/api-client.ts`):** Live browser lookups make only two public REST requests (`/users/{u}` and `/users/{u}/repos?per_page=100&sort=pushed`) instead of per-repo README fetches, avoiding GitHub's 60 req/hr unauthenticated rate limit while still inferring README/documentation presence from original repo descriptions.
 - **Design preview isolation:** `src/ui/preview.html` remains available under `npm run dev` (`/src/ui/preview.html`) and is excluded from the production `dist/` bundle (Vite builds `index.html` only).
 
+## Phase 6: Full Journey — Class 10 to First Job
+
+- **Curated Telangana/India post-Class-10 pathways (`src/data/streams.json`):** Covers 12 real options across all 8 categories (Intermediate MPC/BiPC/MEC/CEC/HEC, Polytechnic diploma via TG POLYCET, ITI trades, TGBIE Vocational courses, Sports/SAI schemes, Performing & Fine Arts/Music, Design, and Defence NDA), with official HTTPS URLs and official exam names only — never fees, cutoff ranks, or invented dates.
+- **RIASEC assessment & constraint ranking (`src/core/assessment.ts`, `src/core/streams.ts`):** Each RIASEC dimension is normalised by its maximum achievable score across the 10-question bank so no dimension is skewed. Stream fit blends 75% cosine similarity with 25% constraint compatibility (budget tier, target years before earning, relocation preference).
+- **Journey landscape graph (`src/core/journey.ts`):** `buildJourneyGraph` builds a deterministic, JSON-serialisable 5-level directed graph (`Class 10 -> 12 Streams -> 27 Routes -> 38 Career Families -> 38 First-Job Milestones` = 116 nodes, within the 80–150 node target) with stable kebab IDs, `(depth, order)` layout hints (no pixel coordinates), node statuses (`explored | fits | chosen | current | future`), and `"you are here"` placement for `'class10'`, `'intermediate'`, and `'college'` starting stages.
+- **Minimal UI wiring (`src/ui/views/discover.ts`):** Built strictly with existing components (`renderStepSection`, `renderChoiceGroup`, `renderCard`, `renderChip`, `renderButton`, `renderExternalLink`) ahead of the visual redesign, with `/api/explain-stream` providing schema-validated Gemini explanations and deterministic fallbacks.
+
 ## Phase 2: Curated Data & Loaders
 
 - **Consistent skill IDs across roles:** Shared skills (such as `rest-apis`, `sql-databases`, `git`, `testing`, `docker`, `linux-shell`, `auth-security`, `python`) share the exact same `id` and `name` across roles, verified at load time by `src/data/index.ts`. This makes role-switch transferable-skill intersections exact and unambiguous.

@@ -75,6 +75,7 @@ export const SAMPLE_LANDING: LandingVM = {
 /** Sample Screen 1 (Profile) view-model for Riya. */
 export const SAMPLE_PROFILE: ProfileVM = {
   values: {
+    stage: 'college',
     name: 'Riya',
     year: 2,
     weeklyHours: 8,
@@ -82,6 +83,11 @@ export const SAMPLE_PROFILE: ProfileVM = {
     interests: ['apis', 'hackathons', 'open-source'],
     githubUsername: 'riya-codes-demo',
   },
+  stages: [
+    { value: 'class10', label: 'Just finished Class 10' },
+    { value: 'intermediate', label: 'Intermediate (11th / 12th)' },
+    { value: 'college', label: 'Engineering College (B.Tech)' },
+  ],
   years: [
     { value: '1', label: '1st year' },
     { value: '2', label: '2nd year' },

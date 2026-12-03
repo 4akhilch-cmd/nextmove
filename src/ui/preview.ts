@@ -63,6 +63,8 @@ function screenForStep(state: PreviewState, step: StepId): ScreenVM {
       return { step: 'landing', vm: SAMPLE_LANDING };
     case 'profile':
       return { step: 'profile', vm: state.profile };
+    case 'discover':
+      return { step: 'landing', vm: SAMPLE_LANDING };
     case 'gap':
       return { step: 'gap', vm: SAMPLE_GAP };
     case 'projects':

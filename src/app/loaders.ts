@@ -3,12 +3,14 @@
  * Async loaders and domain helpers that connect `src/core` rules with `/api/*`
  * endpoints and update the app controller's runtime view state cleanly.
  */
-import { INTEREST_TAGS, ROLE_IDS, SELF_RATINGS, STUDENT_LIMITS } from '../config';
+import { INTEREST_TAGS, ROLE_IDS, SELF_RATINGS, STREAM_RANKING, STUDENT_LIMITS } from '../config';
+import { scoreAssessment } from '../core/assessment';
 import { addDays, parseIsoDate, startOfWeek } from '../core/dates';
 import { isValidGitHubUsername } from '../core/github';
 import { rankOpportunities, type OpportunityType } from '../core/match';
 import { buildWeeklyPlan, type WeeklyPlan } from '../core/planner';
-import { getRole, OPPORTUNITIES, ROLES } from '../data/curated';
+import { rankStreams } from '../core/streams';
+import { ASSESSMENT_QUESTIONS, getRole, OPPORTUNITIES, ROLES, STREAMS } from '../data/curated';
 import type { InterestTag, RoleId, SelfRating } from '../data/schemas';
 import type { ProfileSubmitPayload } from '../ui/actions';
 import type { ContentSource, ProfileField } from '../ui/types';
@@ -19,6 +21,7 @@ import {
   fetchPolishedWeek,
   fetchProfilePolish,
   fetchProjectIdeas,
+  fetchStreamExplanations,
 } from './api-client';
 import type { AppState, ProfileDraft } from './state';
 import {
@@ -434,6 +437,56 @@ export async function ensureAndPolishWeek(
   }
   const activeKey = `${String(plan.weekNumber)}:${ctx.state.selectedProjectId ?? ''}:${ctx.state.profile.targetRole}`;
   ctx.runtime = { ...ctx.runtime, weekLoading: false, weekPolishedKey: activeKey };
+  ctx.render(false);
+}
+
+function buildStreamExplainPayload(state: AppContext['state']) {
+  const profile = scoreAssessment(ASSESSMENT_QUESTIONS, state.assessmentAnswers);
+  if (profile.answeredCount === 0) return null;
+  const topStreams = rankStreams(STREAMS, profile, state.streamConstraints).slice(
+    0,
+    STREAM_RANKING.topStreamsForExplain,
+  );
+  return {
+    stage: state.stage,
+    topDimensions: [...profile.topDimensions],
+    constraints: state.streamConstraints,
+    streams: topStreams.map((item) => ({
+      streamId: item.stream.id,
+      name: item.stream.name,
+      fitPercent: item.fitPercent,
+      reasons: [...item.reasons],
+    })),
+  };
+}
+
+/** Loads `/api/explain-stream` for the top ranked post-Class-10 stream options. */
+export async function loadStreamExplanations(ctx: AppContext, bypassCache = false): Promise<void> {
+  const payload = buildStreamExplainPayload(ctx.state);
+  if (!payload) return;
+  ctx.runtime = {
+    ...ctx.runtime,
+    streamExplanations: { status: 'loading', label: 'Explaining why your top pathways fit…' },
+  };
+  ctx.render(false);
+  try {
+    const res = await fetchStreamExplanations(payload, bypassCache);
+    ctx.setAiFromSource(res.source);
+    const data = Object.fromEntries(res.explanations.map((e) => [e.streamId, e.why]));
+    ctx.runtime = {
+      ...ctx.runtime,
+      streamExplanations: { status: 'ready', source: res.source, data },
+    };
+  } catch {
+    ctx.runtime = {
+      ...ctx.runtime,
+      streamExplanations: {
+        status: 'error',
+        message:
+          'Could not reach the stream explanation service. Try again or review the rule fit above.',
+      },
+    };
+  }
   ctx.render(false);
 }
 

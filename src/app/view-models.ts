@@ -5,10 +5,12 @@
  */
 import type { MatchResponse } from '../../api/match';
 import { API, INTEREST_TAGS, MONTH_NAMES, OPPORTUNITY_TYPES, STUDENT_LIMITS } from '../config';
+import { describeRiasecProfile, scoreAssessment } from '../core/assessment';
 import { opportunityCalendarUrl, taskCalendarUrl } from '../core/calendar';
 import { nextOccurrenceDate, parseIsoDate } from '../core/dates';
 import { analyzeSkillGap, type SkillGapReport } from '../core/gap';
 import type { EvidenceProfile } from '../core/github';
+import { buildJourneyGraph } from '../core/journey';
 import {
   formatUsualMonths,
   rankOpportunities,
@@ -17,13 +19,22 @@ import {
   type RankedOpportunity,
 } from '../core/match';
 import { planCompletion, scaleProjectMilestones } from '../core/planner';
-import { DEMO_STUDENT, getRole, OPPORTUNITIES, ROLES } from '../data/curated';
-import type { InterestTag, Project, Role } from '../data/schemas';
-import { STEP_META, STEP_ORDER } from '../ui/constants';
+import { rankStreams } from '../core/streams';
+import {
+  ASSESSMENT_QUESTIONS,
+  DEMO_STUDENT,
+  getRole,
+  OPPORTUNITIES,
+  ROLES,
+  STREAMS,
+} from '../data/curated';
+import type { EducationStage, InterestTag, Project, Role, StreamCategory } from '../data/schemas';
+import { FULL_STEP_ORDER, STEP_META, STEP_ORDER } from '../ui/constants';
 import type {
   AiMode,
   ChoiceVM,
   ContentSource,
+  DiscoverVM,
   EvidenceSummaryVM,
   GapVM,
   GitHubPanelVM,
@@ -55,6 +66,7 @@ export interface RuntimeViewState {
   readonly toast: ToastVM | null;
   readonly profileErrors: Readonly<Partial<Record<ProfileField, string>>>;
   readonly githubPanel: GitHubPanelVM;
+  readonly streamExplanations: Loadable<Readonly<Record<string, string>>>;
   readonly gapExplanations: Loadable<Readonly<Record<string, string>>>;
   readonly projectsLoadable: Loadable<readonly Project[]>;
   readonly matchBoost: MatchResponse | null;
@@ -94,6 +106,42 @@ const OPP_TYPE_LABELS: Readonly<Record<OpportunityType, string>> = {
   competition: 'Competition',
   scholarship: 'Scholarship',
 };
+
+const STAGE_OPTIONS: readonly ChoiceVM[] = [
+  { value: 'class10', label: 'Just finished Class 10' },
+  { value: 'intermediate', label: 'Intermediate (11th / 12th)' },
+  { value: 'college', label: 'Engineering College (B.Tech)' },
+];
+
+const STAGE_LABELS: Readonly<Record<EducationStage, string>> = {
+  class10: 'Class 10 completed',
+  intermediate: 'Intermediate (11th / 12th)',
+  college: 'Engineering College',
+};
+
+const STREAM_CATEGORY_LABELS: Readonly<Record<StreamCategory, string>> = {
+  intermediate: 'Intermediate',
+  diploma: 'Polytechnic diploma',
+  iti: 'ITI trade',
+  vocational: 'Vocational',
+  sports: 'Sports',
+  arts: 'Arts & music',
+  design: 'Design',
+  defence: 'Defence',
+};
+
+const BUDGET_OPTIONS: readonly ChoiceVM[] = [
+  { value: 'low', label: 'Keep costs low (public / govt)' },
+  { value: 'medium', label: 'Moderate budget' },
+  { value: 'flexible', label: 'Flexible budget' },
+];
+
+const EARNING_OPTIONS: readonly ChoiceVM[] = [
+  { value: '2', label: '2 yrs (fastest earning)' },
+  { value: '3', label: '3 yrs (diploma)' },
+  { value: '5', label: '5 yrs (degree)' },
+  { value: '7', label: '6–7+ yrs (long study OK)' },
+];
 
 const YEAR_OPTIONS: readonly ChoiceVM[] = [
   { value: '1', label: '1st year' },
@@ -175,11 +223,17 @@ function weekdayLabel(iso: string): string {
   return WEEKDAYS[idx] ?? 'Mon';
 }
 
+/** Returns the active step sequence for the student's education stage. */
+export function stepsForStage(stage: EducationStage): readonly StepVM['id'][] {
+  return stage === 'college' ? STEP_ORDER : FULL_STEP_ORDER;
+}
+
 /** Builds stepper items reflecting unlock progress and the active step. */
 function buildSteps(state: AppState): readonly StepVM[] {
-  const currentIdx = STEP_ORDER.indexOf(state.step);
-  return STEP_ORDER.map((id, index) => {
-    const locked = !state.profileReady && index >= 2;
+  const order = stepsForStage(state.stage);
+  const currentIdx = order.indexOf(state.step);
+  return order.map((id, index) => {
+    const locked = !state.profileReady && id !== 'landing' && id !== 'profile' && id !== 'discover';
     return {
       id,
       label: STEP_META[id].label,
@@ -240,6 +294,7 @@ export function buildProfileVM(state: AppState, runtime: RuntimeViewState): Prof
         : { status: 'idle' };
   return {
     values: {
+      stage: state.stage,
       name: state.profile.name,
       year: state.profile.year,
       weeklyHours: state.profile.weeklyHours,
@@ -247,6 +302,7 @@ export function buildProfileVM(state: AppState, runtime: RuntimeViewState): Prof
       interests: state.profile.interests,
       githubUsername: state.profile.githubUsername,
     },
+    stages: STAGE_OPTIONS,
     years: YEAR_OPTIONS,
     roles: ROLES.map((r) => ({ value: r.id, label: r.title, description: r.summary })),
     interests: INTEREST_TAGS.map((tag) => ({ value: tag, label: INTEREST_LABELS[tag] })),
@@ -561,6 +617,68 @@ export function buildWeekVM(state: AppState, runtime: RuntimeViewState): WeekVM 
   };
 }
 
+/** Maps one ranked stream into a display card view-model. */
+function toStreamCardVM(
+  item: ReturnType<typeof rankStreams>[number],
+  exp: RuntimeViewState['streamExplanations'],
+): DiscoverVM['streams'][number] {
+  const firstRole = item.stream.linkedRoleIds[0];
+  const why: DiscoverVM['streams'][number]['why'] =
+    exp.status === 'ready' && exp.data[item.stream.id]
+      ? { status: 'ready', source: exp.source, data: exp.data[item.stream.id] ?? '' }
+      : exp.status === 'loading' || exp.status === 'error'
+        ? exp
+        : { status: 'idle' };
+  return {
+    id: item.stream.id,
+    name: item.stream.name,
+    categoryLabel: STREAM_CATEGORY_LABELS[item.stream.category],
+    summary: item.stream.summary,
+    fitPercent: item.fitPercent,
+    durationLabel: `${String(item.stream.durationYears)} yrs · ~${String(item.stream.yearsToEarn)} yrs to earn`,
+    entranceExams: item.stream.entranceExams,
+    tradeOffs: item.stream.tradeOffs,
+    reasons: item.reasons,
+    linkedRoleLabel: firstRole ? getRole(ROLES, firstRole).title : null,
+    sources: item.stream.sources.map((s) => ({ label: s.title, href: s.url })),
+    why,
+  };
+}
+
+/** Builds Screen 1b (Phase 6: Post-Class-10 / Intermediate Discover) view-model. */
+export function buildDiscoverVM(state: AppState, runtime: RuntimeViewState): DiscoverVM {
+  const profile = scoreAssessment(ASSESSMENT_QUESTIONS, state.assessmentAnswers);
+  const ranked =
+    profile.answeredCount > 0 ? rankStreams(STREAMS, profile, state.streamConstraints) : [];
+  const graph = buildJourneyGraph({
+    stage: state.stage,
+    streams: STREAMS,
+    rankedStreams: ranked,
+    chosenStreamId: state.chosenStreamId,
+    targetRole: state.profile.targetRole,
+  });
+  const nodeById = new Map(graph.nodes.map((n) => [n.id, n.label]));
+  return {
+    stageLabel: STAGE_LABELS[state.stage],
+    profileSummary: describeRiasecProfile(profile),
+    journeySummary: `${String(graph.stats.totalNodes)} career nodes mapped across 12 post-Class-10 tracks`,
+    currentNodeLabel: nodeById.get(graph.currentNodeId) ?? graph.currentNodeId,
+    chosenPathLabels: graph.chosenPath.map((id) => nodeById.get(id) ?? id),
+    questions: ASSESSMENT_QUESTIONS.map((q) => ({
+      id: q.id,
+      prompt: q.prompt,
+      selectedOptionId: state.assessmentAnswers[q.id] ?? '',
+      options: q.options.map((o) => ({ value: o.id, label: o.label })),
+    })),
+    constraints: state.streamConstraints,
+    budgetOptions: BUDGET_OPTIONS,
+    earningOptions: EARNING_OPTIONS,
+    assessed: profile.answeredCount > 0,
+    streams: ranked.slice(0, 6).map((item) => toStreamCardVM(item, runtime.streamExplanations)),
+    chosenStreamId: state.chosenStreamId,
+  };
+}
+
 /** Builds the `ScreenVM` for the active step. */
 export function buildScreenVM(state: AppState, runtime: RuntimeViewState): ScreenVM {
   switch (state.step) {
@@ -568,6 +686,8 @@ export function buildScreenVM(state: AppState, runtime: RuntimeViewState): Scree
       return { step: 'landing', vm: LANDING_VM };
     case 'profile':
       return { step: 'profile', vm: buildProfileVM(state, runtime) };
+    case 'discover':
+      return { step: 'discover', vm: buildDiscoverVM(state, runtime) };
     case 'gap':
       return { step: 'gap', vm: buildSkillGapVM(state, runtime) };
     case 'projects':

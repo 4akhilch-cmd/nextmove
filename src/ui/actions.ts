@@ -7,6 +7,7 @@ import type { StepId, SuggestionKind } from './types';
 
 /** Form values emitted when the student submits the profile form. */
 export interface ProfileSubmitPayload {
+  readonly stage: string;
   readonly name: string;
   readonly year: number | null;
   readonly weeklyHours: number | null;
@@ -14,6 +15,14 @@ export interface ProfileSubmitPayload {
   readonly interests: readonly string[];
   readonly githubUsername: string;
   readonly selfRatings: Readonly<Record<string, string>>;
+}
+
+/** Form values emitted when the student submits the post-Class-10 assessment. */
+export interface AssessmentSubmitPayload {
+  readonly answers: Readonly<Record<string, string>>;
+  readonly budget: string;
+  readonly maxYearsToEarn: number;
+  readonly willingToRelocate: boolean;
 }
 
 /** Form values emitted when the student submits the weekly check-in. */
@@ -33,6 +42,9 @@ export type UiAction =
   | { readonly type: 'fetch-github'; readonly username: string }
   | { readonly type: 'continue-without-github' }
   | { readonly type: 'submit-profile'; readonly values: ProfileSubmitPayload }
+  | { readonly type: 'submit-assessment'; readonly values: AssessmentSubmitPayload }
+  | { readonly type: 'select-stream'; readonly streamId: string }
+  | { readonly type: 'retry-stream-explanations' }
   | { readonly type: 'select-project'; readonly projectId: string }
   | { readonly type: 'retry-projects' }
   | { readonly type: 'retry-gap-explanations' }
@@ -54,6 +66,7 @@ export type ActionHandler = (action: UiAction) => void;
 const STEP_IDS = new Set<string>([
   'landing',
   'profile',
+  'discover',
   'gap',
   'projects',
   'opportunities',
@@ -90,6 +103,7 @@ function readProfileForm(form: HTMLFormElement): ProfileSubmitPayload {
     return typeof v === 'string' ? v.trim() : '';
   };
   return {
+    stage: str('stage') || 'college',
     name: str('name'),
     year: readInt(data, 'year'),
     weeklyHours: readInt(data, 'weeklyHours'),
@@ -97,6 +111,24 @@ function readProfileForm(form: HTMLFormElement): ProfileSubmitPayload {
     interests: data.getAll('interests').filter((v): v is string => typeof v === 'string'),
     githubUsername: str('githubUsername'),
     selfRatings: readRatings(data),
+  };
+}
+
+/** Reads the post-Class-10 assessment form into a typed payload. */
+function readAssessmentForm(form: HTMLFormElement): AssessmentSubmitPayload {
+  const data = new FormData(form);
+  const answers: Record<string, string> = {};
+  for (const [key, value] of data.entries()) {
+    if (key.startsWith('assess:') && typeof value === 'string') {
+      answers[key.slice('assess:'.length)] = value;
+    }
+  }
+  const budget = data.get('budget');
+  return {
+    answers,
+    budget: typeof budget === 'string' && budget ? budget : 'medium',
+    maxYearsToEarn: readInt(data, 'maxYearsToEarn') ?? 6,
+    willingToRelocate: data.get('willingToRelocate') === 'on',
   };
 }
 
@@ -130,6 +162,7 @@ function simpleClickAction(kind: string): UiAction | null {
     case 'continue-without-github':
     case 'retry-projects':
     case 'retry-gap-explanations':
+    case 'retry-stream-explanations':
     case 'find-live-opportunities':
     case 'retry-polish':
     case 'download-ics':
@@ -153,6 +186,9 @@ function paramClickAction(kind: string, el: HTMLElement, root: HTMLElement): UiA
   }
   if (kind === 'select-project' && el.dataset['projectId']) {
     return { type: 'select-project', projectId: el.dataset['projectId'] };
+  }
+  if (kind === 'select-stream' && el.dataset['streamId']) {
+    return { type: 'select-stream', streamId: el.dataset['streamId'] };
   }
   if (kind === 'copy-suggestion') {
     const suggestion = el.dataset['suggestion'] ?? '';
@@ -209,6 +245,8 @@ export function bindActions(root: HTMLElement, onAction: ActionHandler): () => v
     event.preventDefault();
     if (formName === 'profile')
       onAction({ type: 'submit-profile', values: readProfileForm(event.target) });
+    if (formName === 'assessment')
+      onAction({ type: 'submit-assessment', values: readAssessmentForm(event.target) });
     if (formName === 'checkin')
       onAction({ type: 'submit-checkin', values: readCheckInForm(event.target) });
   };

@@ -24,11 +24,24 @@ export const STEP_ORDER: readonly StepId[] = [
   'week',
 ] as const;
 
+/** Full step order including the Class 10 / Intermediate Discover step. */
+export const FULL_STEP_ORDER: readonly StepId[] = [
+  'landing',
+  'profile',
+  'discover',
+  'gap',
+  'projects',
+  'opportunities',
+  'polish',
+  'week',
+] as const;
+
 /** Step numbers (1-indexed) and short navigation labels. */
 export const STEP_META: Readonly<Record<StepId, { readonly num: string; readonly label: string }>> =
   {
     landing: { num: '01', label: 'Start' },
     profile: { num: '02', label: 'Profile' },
+    discover: { num: '2B', label: 'Discover' },
     gap: { num: '03', label: 'Skill gap' },
     projects: { num: '04', label: 'Projects' },
     opportunities: { num: '05', label: 'Opportunities' },

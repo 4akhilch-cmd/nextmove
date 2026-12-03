@@ -5,9 +5,9 @@
  * been decided by `src/core` and `src/data`. Views only format and render.
  */
 
-/** The journey steps, in order (SPEC section 1, screens 0-6). */
+/** The journey steps, in order (SPEC section 1 + Phase 6 Discover step). */
 export type StepId =
-  'landing' | 'profile' | 'gap' | 'projects' | 'opportunities' | 'polish' | 'week';
+  'landing' | 'profile' | 'discover' | 'gap' | 'projects' | 'opportunities' | 'polish' | 'week';
 
 /** Where a step sits relative to the student's progress. */
 export type StepState = 'done' | 'current' | 'upcoming' | 'locked';
@@ -105,6 +105,7 @@ export type ProfileField =
 
 /** Current values of the profile form. */
 export interface ProfileValuesVM {
+  readonly stage: 'class10' | 'intermediate' | 'college';
   readonly name: string;
   readonly year: number | null;
   readonly weeklyHours: number | null;
@@ -147,6 +148,7 @@ export type GitHubPanelVM =
 /** Screen 1: profile. */
 export interface ProfileVM {
   readonly values: ProfileValuesVM;
+  readonly stages: readonly ChoiceVM[];
   readonly years: readonly ChoiceVM[];
   readonly roles: readonly ChoiceVM[];
   readonly interests: readonly ChoiceVM[];
@@ -340,10 +342,55 @@ export interface WeekVM {
   readonly history: readonly WeekHistoryVM[];
 }
 
+/** One interest + aptitude assessment question on the Discover screen. */
+export interface AssessmentQuestionVM {
+  readonly id: string;
+  readonly prompt: string;
+  readonly selectedOptionId: string;
+  readonly options: readonly ChoiceVM[];
+}
+
+/** One ranked post-Class-10 stream card on the Discover screen. */
+export interface StreamCardVM {
+  readonly id: string;
+  readonly name: string;
+  readonly categoryLabel: string;
+  readonly summary: string;
+  readonly fitPercent: number;
+  readonly durationLabel: string;
+  readonly entranceExams: readonly string[];
+  readonly tradeOffs: readonly string[];
+  readonly reasons: readonly string[];
+  readonly linkedRoleLabel: string | null;
+  readonly sources: readonly LinkVM[];
+  readonly why: Loadable<string>;
+}
+
+/** Screen 1b (Phase 6): post-Class-10 / Intermediate discovery step. */
+export interface DiscoverVM {
+  readonly stageLabel: string;
+  readonly profileSummary: string;
+  readonly journeySummary: string;
+  readonly currentNodeLabel: string;
+  readonly chosenPathLabels: readonly string[];
+  readonly questions: readonly AssessmentQuestionVM[];
+  readonly constraints: {
+    readonly budget: string;
+    readonly maxYearsToEarn: number;
+    readonly willingToRelocate: boolean;
+  };
+  readonly budgetOptions: readonly ChoiceVM[];
+  readonly earningOptions: readonly ChoiceVM[];
+  readonly assessed: boolean;
+  readonly streams: readonly StreamCardVM[];
+  readonly chosenStreamId: string | null;
+}
+
 /** A screen to render: the step id plus its view model. */
 export type ScreenVM =
   | { readonly step: 'landing'; readonly vm: LandingVM }
   | { readonly step: 'profile'; readonly vm: ProfileVM }
+  | { readonly step: 'discover'; readonly vm: DiscoverVM }
   | { readonly step: 'gap'; readonly vm: SkillGapVM }
   | { readonly step: 'projects'; readonly vm: ProjectsVM }
   | { readonly step: 'opportunities'; readonly vm: OpportunitiesVM }

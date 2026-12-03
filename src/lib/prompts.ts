@@ -5,11 +5,12 @@
  * numbers, dates, companies or URLs; student text is isolated in
  * `<student_input>` tags as data, never instructions.
  */
-import { API } from '../config';
+import { API, RIASEC_LABELS } from '../config';
 import type { Role } from '../data/schemas';
 import { sanitiseStudentText, wrapStudentInput } from './sanitise';
 import type {
   ExplainRequest,
+  ExplainStreamRequest,
   LiveRequest,
   ProfileRequest,
   ProjectsRequest,
@@ -114,6 +115,23 @@ export function buildProfilePrompt(roleTitle: string, req: ProfileRequest): stri
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+/** Builds the `/api/explain-stream` prompt for post-Class-10 stream fit explanations. */
+export function buildExplainStreamPrompt(req: ExplainStreamRequest): string {
+  const dims = req.topDimensions.map((d) => RIASEC_LABELS[d]).join(', ');
+  const lines = req.streams.map(
+    (s) =>
+      `- streamId: ${s.streamId} | name: ${s.name} | fit: ${String(s.fitPercent)}% | reasons: ${wrapStudentInput(s.reasons.join('; '), API.maxStudentInputChars)}`,
+  );
+  return [
+    `Student stage: ${req.stage} (India / Telangana context).`,
+    `Top interest/aptitude strengths: ${dims}.`,
+    `Constraints: budget=${req.constraints.budget}, target earning within ${String(req.constraints.maxYearsToEarn)} years, willing to relocate=${String(req.constraints.willingToRelocate)}.`,
+    'For each option below, write 1–2 concise sentences (under 240 characters) explaining why it fits this student and one honest trade-off to keep in mind.',
+    'Keep the exact streamId values. NEVER invent fees, cutoff ranks, exam dates, or salary figures.',
+    ...lines,
+  ].join('\n');
 }
 
 /** Builds the `/api/week` prompt to polish task wording without altering counts, minutes or categories. */

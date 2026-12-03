@@ -6,14 +6,20 @@
  */
 import { z } from 'zod';
 import {
+  ASSESSMENT_RULES,
+  BUDGET_LEVELS,
   DATA_RULES,
+  EDUCATION_STAGES,
   GITHUB,
   INTEREST_TAGS,
   MONTHS_PER_YEAR,
   OPPORTUNITY_TYPES,
+  RIASEC_DIMENSIONS,
   ROLE_IDS,
   SELF_RATINGS,
   SKILL_SIGNALS,
+  STREAM_CATEGORIES,
+  STREAM_RANKING,
   STUDENT_LIMITS,
 } from '../config';
 
@@ -152,6 +158,83 @@ export const DemoStudentSchema = z.strictObject({
   github: GitHubSnapshotSchema,
 });
 
+/** Six RIASEC interest/aptitude dimension keys. */
+export const RiasecDimensionSchema = z.enum(RIASEC_DIMENSIONS);
+/** Starting education stage union. */
+export const EducationStageSchema = z.enum(EDUCATION_STAGES);
+/** Post-Class-10 stream category union. */
+export const StreamCategorySchema = z.enum(STREAM_CATEGORIES);
+/** Budget sensitivity union. */
+export const BudgetLevelSchema = z.enum(BUDGET_LEVELS);
+
+/** Complete 6-dimension RIASEC weight map (0-3 per dimension). */
+export const RiasecVectorSchema = z.strictObject({
+  R: z.int().min(ASSESSMENT_RULES.minWeight).max(ASSESSMENT_RULES.maxWeight),
+  I: z.int().min(ASSESSMENT_RULES.minWeight).max(ASSESSMENT_RULES.maxWeight),
+  A: z.int().min(ASSESSMENT_RULES.minWeight).max(ASSESSMENT_RULES.maxWeight),
+  S: z.int().min(ASSESSMENT_RULES.minWeight).max(ASSESSMENT_RULES.maxWeight),
+  E: z.int().min(ASSESSMENT_RULES.minWeight).max(ASSESSMENT_RULES.maxWeight),
+  C: z.int().min(ASSESSMENT_RULES.minWeight).max(ASSESSMENT_RULES.maxWeight),
+});
+
+/** Partial RIASEC weights attached to one assessment choice. */
+export const PartialRiasecSchema = RiasecVectorSchema.partial();
+
+/** One career family node under a post-Class-10 degree/route. */
+export const StreamCareerSchema = z.strictObject({
+  id: idSchema,
+  title: textSchema,
+  linkedRoleId: RoleIdSchema.optional(),
+  milestone: textSchema,
+});
+
+/** One degree or training route unlocked by a post-Class-10 stream. */
+export const StreamRouteSchema = z.strictObject({
+  id: idSchema,
+  title: textSchema,
+  careers: z.array(StreamCareerSchema).min(1),
+});
+
+/** A real post-Class-10 pathway (Telangana / India, no fees/cutoffs/dates). */
+export const StreamOptionSchema = z.strictObject({
+  id: idSchema,
+  name: textSchema,
+  category: StreamCategorySchema,
+  summary: textSchema,
+  durationYears: z.int().min(1).max(6),
+  yearsToEarn: z.int().min(1).max(10),
+  budgetTier: BudgetLevelSchema,
+  relocationTypical: z.boolean(),
+  entranceExams: uniqueList(textSchema).min(1),
+  tradeOffs: z.array(textSchema).min(2),
+  riasec: RiasecVectorSchema,
+  linkedRoleIds: uniqueList(RoleIdSchema),
+  sources: z.array(LearnLinkSchema).min(1),
+  routes: z.array(StreamRouteSchema).min(1),
+});
+
+/** The whole `streams.json` file. */
+export const StreamsFileSchema = z.array(StreamOptionSchema).min(STREAM_RANKING.minStreams);
+
+/** One option inside an interest + aptitude assessment question. */
+export const AssessmentOptionSchema = z.strictObject({
+  id: z.string().regex(/^[a-z]$/),
+  label: textSchema,
+  weights: PartialRiasecSchema,
+});
+
+/** One question in the 10-question interest + aptitude assessment. */
+export const AssessmentQuestionSchema = z.strictObject({
+  id: idSchema,
+  prompt: textSchema,
+  options: z.array(AssessmentOptionSchema).length(ASSESSMENT_RULES.optionsPerQuestion),
+});
+
+/** The whole `assessment.json` file. */
+export const AssessmentFileSchema = z
+  .array(AssessmentQuestionSchema)
+  .length(ASSESSMENT_RULES.questionCount);
+
 /** A supported role id. */
 export type RoleId = z.infer<typeof RoleIdSchema>;
 /** An interest tag. */
@@ -178,3 +261,23 @@ export type StudentProfile = z.infer<typeof StudentProfileSchema>;
 export type GitHubSnapshot = z.infer<typeof GitHubSnapshotSchema>;
 /** The demo student. */
 export type DemoStudent = z.infer<typeof DemoStudentSchema>;
+/** A RIASEC dimension key. */
+export type RiasecDimension = z.infer<typeof RiasecDimensionSchema>;
+/** Full 6-dimension RIASEC vector. */
+export type RiasecVector = z.infer<typeof RiasecVectorSchema>;
+/** Starting education stage. */
+export type EducationStage = z.infer<typeof EducationStageSchema>;
+/** Post-Class-10 stream category. */
+export type StreamCategory = z.infer<typeof StreamCategorySchema>;
+/** Budget sensitivity level. */
+export type BudgetLevel = z.infer<typeof BudgetLevelSchema>;
+/** A career node inside a stream route. */
+export type StreamCareer = z.infer<typeof StreamCareerSchema>;
+/** A degree/training route unlocked by a stream. */
+export type StreamRoute = z.infer<typeof StreamRouteSchema>;
+/** A post-Class-10 pathway option. */
+export type StreamOption = z.infer<typeof StreamOptionSchema>;
+/** An assessment question choice. */
+export type AssessmentOption = z.infer<typeof AssessmentOptionSchema>;
+/** An interest + aptitude question. */
+export type AssessmentQuestion = z.infer<typeof AssessmentQuestionSchema>;

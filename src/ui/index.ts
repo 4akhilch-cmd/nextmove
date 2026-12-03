@@ -3,6 +3,7 @@
  * Public entry point for the NextMove presentation layer: screen dispatcher,
  * shell, declarative action binding, focus management and view-model types.
  */
+import { renderDiscover } from './views/discover';
 import { renderLanding } from './views/landing';
 import { renderOpportunities } from './views/opportunities';
 import { renderPolish } from './views/polish';
@@ -19,6 +20,8 @@ export function renderScreen(screen: ScreenVM): HTMLElement {
       return renderLanding(screen.vm);
     case 'profile':
       return renderProfile(screen.vm);
+    case 'discover':
+      return renderDiscover(screen.vm);
     case 'gap':
       return renderSkillGap(screen.vm);
     case 'projects':
@@ -35,6 +38,7 @@ export function renderScreen(screen: ScreenVM): HTMLElement {
 export { bindActions } from './actions';
 export type {
   ActionHandler,
+  AssessmentSubmitPayload,
   CheckInSubmitPayload,
   ProfileSubmitPayload,
   UiAction,
@@ -44,6 +48,7 @@ export { renderShell } from './shell';
 export {
   renderLanding,
   renderProfile,
+  renderDiscover,
   renderSkillGap,
   renderProjects,
   renderOpportunities,

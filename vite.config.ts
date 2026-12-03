@@ -7,7 +7,16 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import type { ApiHandler } from './src/lib/http';
 
-const API_ROUTES = new Set(['explain', 'projects', 'live', 'profile', 'week', 'match', 'health']);
+const API_ROUTES = new Set([
+  'explain',
+  'explain-stream',
+  'projects',
+  'live',
+  'profile',
+  'week',
+  'match',
+  'health',
+]);
 
 const SERVER_ENV_KEYS = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GEMINI_EMBED_MODEL'] as const;
 

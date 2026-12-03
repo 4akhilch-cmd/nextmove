@@ -4,14 +4,19 @@
  * step routing with heading focus, handles every declarative `UiAction`, and
  * coordinates `localStorage` persistence, `.ics` downloads and JSON export/import.
  */
-import { INTEREST_TAGS, ROLE_IDS, SELF_RATINGS } from '../config';
+import { BUDGET_LEVELS, EDUCATION_STAGES, INTEREST_TAGS, ROLE_IDS, SELF_RATINGS } from '../config';
 import { exportWeeklyPlanToIcs } from '../core/ics';
 import { planCompletion } from '../core/planner';
 import { evaluateCheckIn, resolveRoleSwitch } from '../core/reroute';
-import { getRole, ROLES } from '../data/curated';
-import type { InterestTag, RoleId, SelfRating } from '../data/schemas';
-import { bindActions, type CheckInSubmitPayload, type UiAction } from '../ui/actions';
-import { NEXT_THEME, STEP_ORDER } from '../ui/constants';
+import { getRole, getStream, ROLES, STREAMS } from '../data/curated';
+import type { BudgetLevel, EducationStage, InterestTag, RoleId, SelfRating } from '../data/schemas';
+import {
+  bindActions,
+  type AssessmentSubmitPayload,
+  type CheckInSubmitPayload,
+  type UiAction,
+} from '../ui/actions';
+import { NEXT_THEME } from '../ui/constants';
 import { focusStepHeading, mount } from '../ui/dom';
 import { renderScreen } from '../ui/index';
 import { renderShell } from '../ui/shell';
@@ -25,6 +30,7 @@ import {
   loadMatchBoost,
   loadPolishSuggestions,
   loadProjectIdeas,
+  loadStreamExplanations,
   toggleOppType,
   validateProfileSubmit,
   type AppContext,
@@ -38,9 +44,11 @@ import {
   savePersistedState,
   todayIsoDate,
 } from './state';
-import { buildScreenVM, buildShellVM, type RuntimeViewState } from './view-models';
+import { buildScreenVM, buildShellVM, stepsForStage, type RuntimeViewState } from './view-models';
 
 const VALID_ROLES = new Set<string>(ROLE_IDS);
+const VALID_STAGES = new Set<string>(EDUCATION_STAGES);
+const VALID_BUDGETS = new Set<string>(BUDGET_LEVELS);
 const VALID_INTERESTS = new Set<string>(INTEREST_TAGS);
 const VALID_RATINGS = new Set<string>(SELF_RATINGS);
 
@@ -70,6 +78,7 @@ function createRuntime(todayIso: string): RuntimeViewState {
     toast: null,
     profileErrors: {},
     githubPanel: { status: 'idle' },
+    streamExplanations: { status: 'idle' },
     gapExplanations: { status: 'idle' },
     projectsLoadable: { status: 'idle' },
     matchBoost: null,
@@ -85,6 +94,7 @@ function createRuntime(todayIso: string): RuntimeViewState {
 function resetAiRuntime(runtime: RuntimeViewState): RuntimeViewState {
   return {
     ...runtime,
+    streamExplanations: { status: 'idle' },
     gapExplanations: { status: 'idle' },
     projectsLoadable: { status: 'idle' },
     matchBoost: null,
@@ -114,6 +124,7 @@ function syncProfileDraftFromDom(root: HTMLElement, ctx: AppContext): void {
   const yearRaw = Number.parseInt(readStr('year'), 10);
   const hoursRaw = Number.parseInt(readStr('weeklyHours'), 10);
   const roleRaw = readStr('targetRole');
+  const stageRaw = readStr('stage');
   const ratings: Record<string, SelfRating> = { ...ctx.state.profile.selfRatings };
   for (const [k, v] of data.entries()) {
     if (k.startsWith('rating:') && typeof v === 'string' && VALID_RATINGS.has(v)) {
@@ -122,6 +133,7 @@ function syncProfileDraftFromDom(root: HTMLElement, ctx: AppContext): void {
   }
   ctx.state = {
     ...ctx.state,
+    stage: VALID_STAGES.has(stageRaw) ? (stageRaw as EducationStage) : ctx.state.stage,
     profile: {
       name: readStr('name'),
       year: Number.isNaN(yearRaw) ? ctx.state.profile.year : yearRaw,
@@ -158,8 +170,11 @@ function enterStep(ctx: AppContext, step: StepId): void {
 
 /** Navigates to a step if unlocked, persists, moves focus and triggers step loaders. */
 function navigateTo(ctx: AppContext, step: StepId): void {
-  const idx = STEP_ORDER.indexOf(step);
-  if (!ctx.state.profileReady && idx >= 2) return;
+  const order = stepsForStage(ctx.state.stage);
+  if (!order.includes(step)) return;
+  const locked =
+    !ctx.state.profileReady && step !== 'landing' && step !== 'profile' && step !== 'discover';
+  if (locked) return;
   ctx.state = { ...ctx.state, step };
   ctx.persist();
   ctx.render(true);
@@ -345,9 +360,13 @@ function submitProfile(
     ctx.render(false);
     return;
   }
+  const stage: EducationStage = VALID_STAGES.has(values.stage)
+    ? (values.stage as EducationStage)
+    : ctx.state.stage;
   const roleChanged = checked.draft.targetRole !== ctx.state.profile.targetRole;
   ctx.state = {
     ...ctx.state,
+    stage,
     profileReady: true,
     profile: checked.draft,
     ...(roleChanged
@@ -364,6 +383,51 @@ function submitProfile(
       : {}),
   };
   ctx.runtime = { ...resetAiRuntime(ctx.runtime), profileErrors: {} };
+  navigateTo(ctx, stage === 'college' ? 'gap' : 'discover');
+}
+
+/** Handles submitting the 10-question Class 10 / Intermediate discovery check. */
+function handleAssessmentSubmit(ctx: AppContext, values: AssessmentSubmitPayload): void {
+  const budget: BudgetLevel = VALID_BUDGETS.has(values.budget)
+    ? (values.budget as BudgetLevel)
+    : ctx.state.streamConstraints.budget;
+  ctx.state = {
+    ...ctx.state,
+    assessmentAnswers: values.answers,
+    streamConstraints: {
+      budget,
+      maxYearsToEarn: values.maxYearsToEarn,
+      willingToRelocate: values.willingToRelocate,
+    },
+  };
+  ctx.persist();
+  void loadStreamExplanations(ctx);
+}
+
+/** Records a chosen post-Class-10 stream, links its primary role, and advances to Skill gap. */
+function handleSelectStream(ctx: AppContext, streamId: string): void {
+  const stream = getStream(STREAMS, streamId);
+  const linkedRole = stream.linkedRoleIds[0] ?? ctx.state.profile.targetRole;
+  ctx.state = {
+    ...ctx.state,
+    profileReady: true,
+    chosenStreamId: stream.id,
+    profile: { ...ctx.state.profile, targetRole: linkedRole },
+    selectedProjectId: null,
+    projects: null,
+    projectsSource: null,
+    currentWeek: null,
+    checkInDraft: {
+      ...ctx.state.checkInDraft,
+      interestRole: defaultAlternateRole(linkedRole),
+    },
+  };
+  ctx.runtime = resetAiRuntime(ctx.runtime);
+  showToast(
+    ctx,
+    'success',
+    `Selected ${stream.name} and linked ${getRole(ROLES, linkedRole).title}.`,
+  );
   navigateTo(ctx, 'gap');
 }
 
@@ -389,6 +453,18 @@ function handleProfileAction(root: HTMLElement, ctx: AppContext, action: UiActio
   }
   if (action.type === 'submit-profile') {
     submitProfile(ctx, action.values);
+    return true;
+  }
+  if (action.type === 'submit-assessment') {
+    handleAssessmentSubmit(ctx, action.values);
+    return true;
+  }
+  if (action.type === 'select-stream') {
+    handleSelectStream(ctx, action.streamId);
+    return true;
+  }
+  if (action.type === 'retry-stream-explanations') {
+    void loadStreamExplanations(ctx, true);
     return true;
   }
   return false;
@@ -596,22 +672,22 @@ export function mountApp(root: HTMLElement): () => void {
     }
   });
 
-  const onRoleChange = (event: Event): void => {
+  const onProfileChoiceChange = (event: Event): void => {
     if (
       event.target instanceof HTMLInputElement &&
-      event.target.name === 'targetRole' &&
-      VALID_ROLES.has(event.target.value)
+      ((event.target.name === 'targetRole' && VALID_ROLES.has(event.target.value)) ||
+        (event.target.name === 'stage' && VALID_STAGES.has(event.target.value)))
     ) {
       syncProfileDraftFromDom(root, ctx);
       ctx.render(false);
     }
   };
-  root.addEventListener('change', onRoleChange);
+  root.addEventListener('change', onProfileChoiceChange);
   const unbind = bindActions(root, (action) => {
     dispatchAction(root, ctx, action);
   });
   return () => {
-    root.removeEventListener('change', onRoleChange);
+    root.removeEventListener('change', onProfileChoiceChange);
     unbind();
   };
 }

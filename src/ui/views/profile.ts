@@ -175,9 +175,23 @@ function renderBasicsRow(vm: ProfileVM): HTMLDivElement {
   );
 }
 
-/** Renders the year, target role and interests fieldsets. */
+/** Renders the starting stage picker fieldset. */
+function renderStageFieldset(vm: ProfileVM): HTMLFieldSetElement {
+  return renderChoiceGroup({
+    name: 'stage',
+    legend: 'Where are you right now?',
+    type: 'radio',
+    options: vm.stages,
+    selected: [vm.values.stage],
+    layout: 'tiles-compact',
+    required: true,
+  });
+}
+
+/** Renders the stage, year, target role and interests fieldsets. */
 function renderChoiceSections(vm: ProfileVM): readonly HTMLFieldSetElement[] {
   return [
+    renderStageFieldset(vm),
     renderChoiceGroup({
       name: 'year',
       legend: 'Year of study',
@@ -213,6 +227,8 @@ function renderChoiceSections(vm: ProfileVM): readonly HTMLFieldSetElement[] {
 
 /** Renders Screen 1 (Profile) form. */
 export function renderProfile(vm: ProfileVM): HTMLElement {
+  const submitLabel =
+    vm.values.stage === 'college' ? 'Check my skill gap' : 'Next: Discover your stream';
   const nav = el(
     'div',
     { class: 'step-nav' },
@@ -223,7 +239,7 @@ export function renderProfile(vm: ProfileVM): HTMLElement {
       data: { step: 'landing' },
     }),
     renderButton({
-      label: 'Check my skill gap',
+      label: submitLabel,
       type: 'submit',
       variant: 'primary',
       trailingIcon: 'arrow-right',

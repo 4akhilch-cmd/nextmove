@@ -4,6 +4,7 @@
  * caching per input hash) and direct GitHub public REST API lookups.
  */
 import type { ExplainResponse } from '../../api/explain';
+import type { ExplainStreamResponse } from '../../api/explain-stream';
 import type { HealthResponse } from '../../api/health';
 import type { LiveResponse } from '../../api/live';
 import type { MatchResponse } from '../../api/match';
@@ -22,6 +23,7 @@ import {
 } from '../core/github';
 import type {
   ExplainRequest,
+  ExplainStreamRequest,
   LiveRequest,
   MatchRequest,
   ProfileRequest,
@@ -106,6 +108,14 @@ export function fetchGapExplanations(
   bypassCache = false,
 ): Promise<ExplainResponse> {
   return postApi<ExplainResponse>('explain', payload, bypassCache);
+}
+
+/** Requests post-Class-10 stream fit explanations from `/api/explain-stream`. */
+export function fetchStreamExplanations(
+  payload: ExplainStreamRequest,
+  bypassCache = false,
+): Promise<ExplainStreamResponse> {
+  return postApi<ExplainStreamResponse>('explain-stream', payload, bypassCache);
 }
 
 /** Requests 3 tailored portfolio projects from `/api/projects`. */

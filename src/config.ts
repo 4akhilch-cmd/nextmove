@@ -218,6 +218,8 @@ export const API = {
   maxLiveResults: 5,
   maxProjectsReturned: 3,
   maxExplainItems: 5,
+  maxStreamExplainItems: 4,
+  maxStreamExplainChars: 260,
   maxGitHubBioChars: 160,
   maxLinkedInHeadlineChars: 220,
   maxAboutChars: 600,
@@ -232,4 +234,68 @@ export const API = {
   defaultLocation: 'India',
   temperature: 0.4,
   liveResultDisclaimer: 'Live search result, verify on the official site',
+} as const;
+
+/** Six RIASEC interest/aptitude dimensions used in post-Class-10 discovery. */
+export const RIASEC_DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
+
+/** Plain-language labels for each RIASEC dimension. */
+export const RIASEC_LABELS = {
+  R: 'Hands-on & practical (Realistic)',
+  I: 'Analytical & investigative (Investigative)',
+  A: 'Creative & expressive (Artistic)',
+  S: 'Helping & collaborative (Social)',
+  E: 'Leadership & initiative (Enterprising)',
+  C: 'Structured & detail-oriented (Conventional)',
+} as const;
+
+/** Supported starting education stages in the full Class 10 -> first job journey. */
+export const EDUCATION_STAGES = ['class10', 'intermediate', 'college'] as const;
+
+/** Categories of post-Class-10 pathways in India (Telangana context first). */
+export const STREAM_CATEGORIES = [
+  'intermediate',
+  'diploma',
+  'iti',
+  'vocational',
+  'sports',
+  'arts',
+  'design',
+  'defence',
+] as const;
+
+/** Budget sensitivity levels for post-Class-10 stream ranking. */
+export const BUDGET_LEVELS = ['low', 'medium', 'flexible'] as const;
+
+/** Assessment question bank rules (Phase 6). */
+export const ASSESSMENT_RULES = {
+  questionCount: 10,
+  optionsPerQuestion: 4,
+  minWeight: 0,
+  maxWeight: 3,
+  topDimensionsCount: 2,
+} as const;
+
+/** Stream ranking blend weights and constraint scoring constants. */
+export const STREAM_RANKING = {
+  cosineWeight: 0.75,
+  constraintWeight: 0.25,
+  budgetExact: 1,
+  budgetOneStepOver: 0.5,
+  budgetTwoStepsOver: 0.15,
+  relocationMatch: 1,
+  relocationMismatch: 0.35,
+  earningYearPenalty: 0.2,
+  minEarningScore: 0.1,
+  highFitThreshold: 65,
+  topStreamsForExplain: 4,
+  minStreams: 10,
+} as const;
+
+/** Journey graph structural limits (Class 10 -> first job). */
+export const JOURNEY_GRAPH = {
+  minNodes: 80,
+  maxNodes: 150,
+  rootId: 'start-class10',
+  rootLabel: 'Class 10 completed',
 } as const;

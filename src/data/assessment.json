@@ -1,0 +1,258 @@
+[
+  {
+    "id": "q1-weekend-project",
+    "prompt": "On a free Saturday afternoon, which activity pulls you in most naturally?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Fixing a gadget, wiring a circuit, or building something physical",
+        "weights": { "R": 3, "I": 1 }
+      },
+      {
+        "id": "b",
+        "label": "Solving a tough logic puzzle, coding, or researching how something works",
+        "weights": { "I": 3, "C": 1 }
+      },
+      {
+        "id": "c",
+        "label": "Sketching, composing music, editing video, or designing a poster",
+        "weights": { "A": 3 }
+      },
+      {
+        "id": "d",
+        "label": "Organising a school event, debating, or planning a mini business idea",
+        "weights": { "E": 3, "S": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q2-school-strength",
+    "prompt": "Which Class 10 subject or activity felt most rewarding when you got it right?",
+    "options": [
+      { "id": "a", "label": "Mathematics and Physics problem sets", "weights": { "I": 3, "C": 1 } },
+      {
+        "id": "b",
+        "label": "Biology diagrams, health topics, or understanding living systems",
+        "weights": { "I": 2, "S": 2 }
+      },
+      {
+        "id": "c",
+        "label": "Social studies, civics, history, or persuasive essay writing",
+        "weights": { "S": 2, "E": 2, "A": 1 }
+      },
+      {
+        "id": "d",
+        "label": "Practical lab work, sports ground drills, or computer practicals",
+        "weights": { "R": 3, "C": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q3-problem-style",
+    "prompt": "Your school wants to reduce canteen queues. Which role do you grab first?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Measure peak timings and design a faster token system or app",
+        "weights": { "I": 2, "C": 2, "R": 1 }
+      },
+      {
+        "id": "b",
+        "label": "Redesign the menu board and queue signs so students read them in 2 seconds",
+        "weights": { "A": 3, "I": 1 }
+      },
+      {
+        "id": "c",
+        "label": "Talk to students and staff to find what frustrates everyone most",
+        "weights": { "S": 3, "E": 1 }
+      },
+      {
+        "id": "d",
+        "label": "Pitch the plan to the principal and coordinate student volunteers",
+        "weights": { "E": 3, "C": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q4-work-environment",
+    "prompt": "Which daily work setting sounds energising five years from now?",
+    "options": [
+      {
+        "id": "a",
+        "label": "A workshop, field site, training ground, or hardware lab",
+        "weights": { "R": 3 }
+      },
+      {
+        "id": "b",
+        "label": "A quiet engineering desk, research lab, or hospital clinic",
+        "weights": { "I": 3, "S": 1 }
+      },
+      {
+        "id": "c",
+        "label": "A design studio, rehearsal stage, or creative media room",
+        "weights": { "A": 3 }
+      },
+      {
+        "id": "d",
+        "label": "A courtroom, boardroom, bank, or public-service office",
+        "weights": { "E": 2, "C": 2, "S": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q5-learning-mode",
+    "prompt": "How do you learn a brand-new skill fastest?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Hands-on practice—trying tools and learning from mistakes right away",
+        "weights": { "R": 3, "A": 1 }
+      },
+      {
+        "id": "b",
+        "label": "Understanding the underlying theory, formulas, and why rules hold",
+        "weights": { "I": 3 }
+      },
+      {
+        "id": "c",
+        "label": "Following a clear checklist, ledger, or structured step-by-step guide",
+        "weights": { "C": 3 }
+      },
+      {
+        "id": "d",
+        "label": "Practising with teammates, mentors, or teaching it back to a friend",
+        "weights": { "S": 3, "E": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q6-aptitude-numbers",
+    "prompt": "When you face a page of tables, numbers, or financial accounts, how do you react?",
+    "options": [
+      {
+        "id": "a",
+        "label": "I enjoy spotting patterns, verifying totals, and keeping clean records",
+        "weights": { "C": 3, "E": 1 }
+      },
+      {
+        "id": "b",
+        "label": "I prefer turning the numbers into an equation or software script",
+        "weights": { "I": 3, "R": 1 }
+      },
+      {
+        "id": "c",
+        "label": "I would rather turn the story behind the numbers into a visual chart",
+        "weights": { "A": 2, "I": 1, "E": 1 }
+      },
+      {
+        "id": "d",
+        "label": "Numbers drain me—I shine more in physical action, people, or words",
+        "weights": { "S": 2, "R": 1, "A": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q7-team-role",
+    "prompt": "In a 4-person school project with a tight deadline, what naturally happens?",
+    "options": [
+      {
+        "id": "a",
+        "label": "I take charge of the schedule, divide work, and keep everyone moving",
+        "weights": { "E": 3, "C": 1 }
+      },
+      {
+        "id": "b",
+        "label": "I build the working model, code, or physical prototype",
+        "weights": { "R": 2, "I": 2 }
+      },
+      {
+        "id": "c",
+        "label": "I craft the visuals, presentation flow, and storytelling",
+        "weights": { "A": 3 }
+      },
+      {
+        "id": "d",
+        "label": "I make sure everyone's ideas are heard and polish the written report",
+        "weights": { "S": 3, "C": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q8-discipline-routine",
+    "prompt": "How do you feel about strict physical routine, drills, or daily training?",
+    "options": [
+      {
+        "id": "a",
+        "label": "I thrive on early mornings, fitness goals, and disciplined team drills",
+        "weights": { "R": 3, "E": 2 }
+      },
+      {
+        "id": "b",
+        "label": "I like daily structured practice for an instrument, craft, or design skill",
+        "weights": { "A": 3, "C": 1 }
+      },
+      {
+        "id": "c",
+        "label": "I prefer deep mental focus on long study or research problems",
+        "weights": { "I": 3, "C": 1 }
+      },
+      {
+        "id": "d",
+        "label": "I prefer flexible schedules centered around helping people and discussions",
+        "weights": { "S": 3 }
+      }
+    ]
+  },
+  {
+    "id": "q9-impact-goal",
+    "prompt": "What kind of real-world impact makes you proudest?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Building reliable machines, software, or infrastructure people depend on",
+        "weights": { "R": 2, "I": 2 }
+      },
+      {
+        "id": "b",
+        "label": "Caring for health, justice, education, or community well-being",
+        "weights": { "S": 3 }
+      },
+      {
+        "id": "c",
+        "label": "Creating art, design, or experiences that move and delight people",
+        "weights": { "A": 3 }
+      },
+      {
+        "id": "d",
+        "label": "Leading an organisation, growing a business, or serving the nation",
+        "weights": { "E": 3, "C": 1 }
+      }
+    ]
+  },
+  {
+    "id": "q10-decision-check",
+    "prompt": "A friend asks you to pick between two tough paths. Which sounds more like you?",
+    "options": [
+      {
+        "id": "a",
+        "label": "Earn practical skills fast and start working on real equipment or systems",
+        "weights": { "R": 3, "C": 1 }
+      },
+      {
+        "id": "b",
+        "label": "Invest more years in deep analytical study to unlock specialised roles",
+        "weights": { "I": 3 }
+      },
+      {
+        "id": "c",
+        "label": "Keep room for original creative work even if the path is unconventional",
+        "weights": { "A": 3, "E": 1 }
+      },
+      {
+        "id": "d",
+        "label": "Follow a structured credential track with clear rules and exams",
+        "weights": { "C": 3, "E": 1 }
+      }
+    ]
+  }
+]

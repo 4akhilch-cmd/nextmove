@@ -4,6 +4,8 @@
  * validated JSON export and import (SPEC section 1, screen 7).
  */
 import {
+  BUDGET_LEVELS,
+  EDUCATION_STAGES,
   INTEREST_TAGS,
   OPPORTUNITY_TYPES,
   REROUTE,
@@ -12,14 +14,23 @@ import {
   STORAGE_KEY,
   STUDENT_LIMITS,
 } from '../config';
+import type { AssessmentAnswers } from '../core/assessment';
 import { formatIsoDate } from '../core/dates';
 import { buildEvidenceProfile, type EvidenceProfile } from '../core/github';
 import type { OpportunityType } from '../core/match';
 import type { WeeklyPlan } from '../core/planner';
 import type { RerouteKind, RoleSwitchProposal } from '../core/reroute';
+import { DEFAULT_STREAM_CONSTRAINTS, type StreamConstraints } from '../core/streams';
 import { DEMO_STUDENT, getRole, ROLES } from '../data/curated';
-import type { InterestTag, Project, RoleId, SelfRating } from '../data/schemas';
-import { STEP_ORDER } from '../ui/constants';
+import type {
+  BudgetLevel,
+  EducationStage,
+  InterestTag,
+  Project,
+  RoleId,
+  SelfRating,
+} from '../data/schemas';
+import { FULL_STEP_ORDER } from '../ui/constants';
 import type { ContentSource, StepId, ThemePreference } from '../ui/types';
 
 /** Editable profile fields stored in client state. */
@@ -61,11 +72,15 @@ export interface StoredReroute {
 /** Complete persisted application state (schema version 1). */
 export interface AppState {
   readonly version: 1;
+  readonly stage: EducationStage;
   readonly step: StepId;
   readonly theme: ThemePreference;
   readonly profileReady: boolean;
   readonly evidenceRecorded: boolean;
   readonly profile: ProfileDraft;
+  readonly assessmentAnswers: AssessmentAnswers;
+  readonly streamConstraints: StreamConstraints;
+  readonly chosenStreamId: string | null;
   readonly evidence: EvidenceProfile | null;
   readonly selectedProjectId: string | null;
   readonly projects: readonly Project[] | null;
@@ -85,7 +100,9 @@ export interface AppState {
   readonly history: readonly WeekHistoryEntry[];
 }
 
-const VALID_STEPS = new Set<string>(STEP_ORDER);
+const VALID_STEPS = new Set<string>(FULL_STEP_ORDER);
+const VALID_STAGES = new Set<string>(EDUCATION_STAGES);
+const VALID_BUDGETS = new Set<string>(BUDGET_LEVELS);
 const VALID_THEMES = new Set<string>(['system', 'light', 'dark']);
 const VALID_ROLES = new Set<string>(ROLE_IDS);
 const VALID_INTERESTS = new Set<string>(INTEREST_TAGS);
@@ -169,6 +186,7 @@ export function todayIsoDate(now: Date = new Date()): string {
 export function createInitialState(): AppState {
   return {
     version: 1,
+    stage: 'college',
     step: 'landing',
     theme: 'system',
     profileReady: false,
@@ -182,6 +200,9 @@ export function createInitialState(): AppState {
       githubUsername: '',
       selfRatings: {},
     },
+    assessmentAnswers: {},
+    streamConstraints: DEFAULT_STREAM_CONSTRAINTS,
+    chosenStreamId: null,
     evidence: null,
     selectedProjectId: null,
     projects: null,
@@ -232,6 +253,27 @@ export function createDemoState(theme: ThemePreference = 'system'): AppState {
   };
 }
 
+function readPersistedStage(raw: unknown): EducationStage {
+  return typeof raw === 'string' && VALID_STAGES.has(raw) ? (raw as EducationStage) : 'college';
+}
+
+function readPersistedConstraints(raw: unknown): StreamConstraints {
+  if (
+    !isRecord(raw) ||
+    typeof raw['budget'] !== 'string' ||
+    !VALID_BUDGETS.has(raw['budget']) ||
+    typeof raw['maxYearsToEarn'] !== 'number' ||
+    typeof raw['willingToRelocate'] !== 'boolean'
+  ) {
+    return DEFAULT_STREAM_CONSTRAINTS;
+  }
+  return {
+    budget: raw['budget'] as BudgetLevel,
+    maxYearsToEarn: raw['maxYearsToEarn'],
+    willingToRelocate: raw['willingToRelocate'],
+  };
+}
+
 /** Parses and validates exported/persisted JSON state. */
 export function importStateJson(
   raw: string,
@@ -258,7 +300,13 @@ export function importStateJson(
   }
   return {
     ok: true,
-    state: { ...createInitialState(), ...(parsed as unknown as AppState), lastReroute: null },
+    state: {
+      ...createInitialState(),
+      ...(parsed as unknown as AppState),
+      stage: readPersistedStage(parsed['stage']),
+      streamConstraints: readPersistedConstraints(parsed['streamConstraints']),
+      lastReroute: null,
+    },
   };
 }
 

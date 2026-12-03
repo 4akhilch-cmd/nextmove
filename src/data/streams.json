@@ -1,0 +1,689 @@
+[
+  {
+    "id": "inter-mpc",
+    "name": "Intermediate MPC (Maths, Physics, Chemistry)",
+    "category": "intermediate",
+    "summary": "Two-year Telangana Intermediate science stream with Maths, Physics and Chemistry. Keeps engineering, architecture, pure sciences, defence and quantitative degrees open.",
+    "durationYears": 2,
+    "yearsToEarn": 6,
+    "budgetTier": "medium",
+    "relocationTypical": false,
+    "entranceExams": ["JEE Main", "TG EAPCET", "BITSAT", "UPSC NDA"],
+    "tradeOffs": [
+      "Intense two-year Maths and Physics syllabus alongside competitive entrance prep.",
+      "Usually requires a 3–4 year undergraduate degree before full-time earning."
+    ],
+    "riasec": { "R": 2, "I": 3, "A": 1, "S": 1, "E": 1, "C": 2 },
+    "linkedRoleIds": [
+      "backend",
+      "frontend",
+      "fullstack",
+      "data-ml",
+      "android",
+      "cloud-devops",
+      "cybersecurity"
+    ],
+    "sources": [
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      },
+      { "title": "AICTE Official Portal", "url": "https://www.aicte-india.org/" }
+    ],
+    "routes": [
+      {
+        "id": "btech-cs",
+        "title": "B.Tech CSE / IT / AI & Data Science",
+        "careers": [
+          {
+            "id": "role-backend",
+            "title": "Backend Developer",
+            "linkedRoleId": "backend",
+            "milestone": "Ship 2 tested API projects and land your first backend internship"
+          },
+          {
+            "id": "role-frontend",
+            "title": "Frontend Developer",
+            "linkedRoleId": "frontend",
+            "milestone": "Publish 2 accessible TypeScript web apps and land a frontend internship"
+          },
+          {
+            "id": "role-fullstack",
+            "title": "Full-Stack Developer",
+            "linkedRoleId": "fullstack",
+            "milestone": "Deploy an end-to-end product with auth and tests for first SDE role"
+          },
+          {
+            "id": "role-data-ml",
+            "title": "Data Scientist / ML Engineer",
+            "linkedRoleId": "data-ml",
+            "milestone": "Publish evaluated ML notebooks with model cards and join a data internship"
+          },
+          {
+            "id": "role-android",
+            "title": "Android Developer",
+            "linkedRoleId": "android",
+            "milestone": "Release an offline-capable Kotlin Compose app and secure a mobile internship"
+          },
+          {
+            "id": "role-cloud-devops",
+            "title": "Cloud / DevOps Engineer",
+            "linkedRoleId": "cloud-devops",
+            "milestone": "Automate a Docker and CI/CD cloud pipeline and qualify for SRE/DevOps roles"
+          },
+          {
+            "id": "role-cybersecurity",
+            "title": "Cybersecurity Analyst",
+            "linkedRoleId": "cybersecurity",
+            "milestone": "Build a documented CTF and web-security lab portfolio for junior analyst roles"
+          }
+        ]
+      },
+      {
+        "id": "btech-core",
+        "title": "B.Tech ECE / Mechanical / Civil / EEE",
+        "careers": [
+          {
+            "id": "embedded-hardware",
+            "title": "Embedded & VLSI Engineer",
+            "milestone": "Build microcontroller or FPGA lab projects and enter a core-engineering internship"
+          },
+          {
+            "id": "core-infrastructure",
+            "title": "Core Manufacturing / Infrastructure Engineer",
+            "milestone": "Complete industrial training or GATE prep for PSU and core engineering roles"
+          }
+        ]
+      },
+      {
+        "id": "barch-planning",
+        "title": "B.Arch / B.Sc Physical & Mathematical Sciences",
+        "careers": [
+          {
+            "id": "architect-planner",
+            "title": "Architect & Urban Planner",
+            "milestone": "Complete studio portfolio, NATA/JEE Paper 2 route and architectural internship"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inter-bipc",
+    "name": "Intermediate BiPC (Biology, Physics, Chemistry)",
+    "category": "intermediate",
+    "summary": "Two-year Telangana Intermediate life-sciences stream leading to medicine, dentistry, pharmacy, biotechnology, nursing and agricultural sciences.",
+    "durationYears": 2,
+    "yearsToEarn": 7,
+    "budgetTier": "flexible",
+    "relocationTypical": false,
+    "entranceExams": ["NEET UG", "TG EAPCET (Agriculture & Pharmacy)"],
+    "tradeOffs": [
+      "Clinical medical paths take 5.5+ years of study before independent practice.",
+      "Drops higher Mathematics, closing standard B.Tech engineering routes without bridge study."
+    ],
+    "riasec": { "R": 2, "I": 3, "A": 0, "S": 3, "E": 0, "C": 2 },
+    "linkedRoleIds": ["data-ml"],
+    "sources": [
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      },
+      { "title": "National Medical Commission (NMC)", "url": "https://www.nmc.org.in/" }
+    ],
+    "routes": [
+      {
+        "id": "mbbs-bds-allied",
+        "title": "MBBS / BDS / B.Sc Nursing & Allied Health",
+        "careers": [
+          {
+            "id": "clinical-doctor",
+            "title": "Medical Doctor / Clinician",
+            "milestone": "Complete MBBS clinical rotations and compulsory rotating internship"
+          },
+          {
+            "id": "allied-health",
+            "title": "Physiotherapist / Clinical Specialist",
+            "milestone": "Finish hospital clinical internship and register for allied health practice"
+          }
+        ]
+      },
+      {
+        "id": "bpharm-biotech",
+        "title": "B.Pharm / B.Sc Biotechnology & Bioinformatics",
+        "careers": [
+          {
+            "id": "pharma-biotech",
+            "title": "Pharmaceutical & Biotech Analyst",
+            "milestone": "Complete lab quality-assurance project and join a Hyderabad pharma trainee role"
+          },
+          {
+            "id": "bioinformatics-data",
+            "title": "Bioinformatics & Health Data Analyst",
+            "linkedRoleId": "data-ml",
+            "milestone": "Publish biological dataset analyses in Python for health-tech analyst roles"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inter-mec",
+    "name": "Intermediate MEC (Maths, Economics, Commerce)",
+    "category": "intermediate",
+    "summary": "Combines Commerce and Economics with full Mathematics, unlocking Chartered Accountancy, finance, business analytics, economics and BCA/BBA degrees.",
+    "durationYears": 2,
+    "yearsToEarn": 5,
+    "budgetTier": "low",
+    "relocationTypical": false,
+    "entranceExams": ["CA Foundation", "CUET UG", "IPMAT"],
+    "tradeOffs": [
+      "Excludes Physics and Chemistry, so B.Tech engineering and medicine are not directly available.",
+      "Professional finance credentials like CA require multi-stage exams alongside articleship."
+    ],
+    "riasec": { "R": 0, "I": 2, "A": 0, "S": 1, "E": 3, "C": 3 },
+    "linkedRoleIds": ["data-ml", "fullstack"],
+    "sources": [
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      },
+      {
+        "title": "Institute of Chartered Accountants of India (ICAI)",
+        "url": "https://www.icai.org/"
+      }
+    ],
+    "routes": [
+      {
+        "id": "ca-bcom-finance",
+        "title": "B.Com + Chartered Accountancy (CA) / CMA",
+        "careers": [
+          {
+            "id": "chartered-accountant",
+            "title": "Chartered Accountant / Auditor",
+            "milestone": "Clear CA Foundation and Intermediate, then start mandatory articleship"
+          }
+        ]
+      },
+      {
+        "id": "economics-analytics",
+        "title": "BA/B.Sc Economics, Statistics or BBA Analytics",
+        "careers": [
+          {
+            "id": "business-analyst",
+            "title": "Business & Financial Data Analyst",
+            "linkedRoleId": "data-ml",
+            "milestone": "Build SQL and Python financial dashboards and land an analytics internship"
+          }
+        ]
+      },
+      {
+        "id": "bca-software",
+        "title": "BCA / B.Sc Computer Applications",
+        "careers": [
+          {
+            "id": "app-developer-bca",
+            "title": "Software Application Developer",
+            "linkedRoleId": "fullstack",
+            "milestone": "Ship full-stack portfolio apps and enter an entry-level developer role"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inter-cec",
+    "name": "Intermediate CEC (Civics, Economics, Commerce)",
+    "category": "intermediate",
+    "summary": "Commerce, economics and civics without higher Mathematics. A practical route toward accounting, corporate law, business administration and banking.",
+    "durationYears": 2,
+    "yearsToEarn": 5,
+    "budgetTier": "low",
+    "relocationTypical": false,
+    "entranceExams": ["CA Foundation", "CLAT", "CUET UG"],
+    "tradeOffs": [
+      "Without Mathematics, quantitative analytics and computer science degrees are harder to enter.",
+      "Standing out in general B.Com/BBA requires adding professional certifications or internships."
+    ],
+    "riasec": { "R": 0, "I": 1, "A": 1, "S": 2, "E": 3, "C": 3 },
+    "linkedRoleIds": [],
+    "sources": [
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      },
+      { "title": "University Grants Commission (UGC)", "url": "https://www.ugc.gov.in/" }
+    ],
+    "routes": [
+      {
+        "id": "bcom-cs-banking",
+        "title": "B.Com / Company Secretary (CS) / Banking",
+        "careers": [
+          {
+            "id": "corporate-secretary",
+            "title": "Company Secretary & Compliance Officer",
+            "milestone": "Clear CS Executive exams and join a corporate secretarial trainee stint"
+          },
+          {
+            "id": "banking-operations",
+            "title": "Banking & Operations Associate",
+            "milestone": "Complete B.Com and clear public/private banking recruitment assessments"
+          }
+        ]
+      },
+      {
+        "id": "bba-management",
+        "title": "BBA / Integrated Management",
+        "careers": [
+          {
+            "id": "operations-marketing",
+            "title": "Business Operations & Marketing Associate",
+            "milestone": "Run campus or startup growth campaigns and secure a management internship"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inter-hec",
+    "name": "Intermediate HEC (History, Economics, Civics)",
+    "category": "intermediate",
+    "summary": "Humanities and social sciences stream building strong reading, writing and policy analysis skills for law, civil services, journalism and social impact.",
+    "durationYears": 2,
+    "yearsToEarn": 5,
+    "budgetTier": "low",
+    "relocationTypical": false,
+    "entranceExams": ["CLAT", "TG LAWCET", "CUET UG"],
+    "tradeOffs": [
+      "Not eligible for engineering, medical or science laboratory degree tracks.",
+      "Civil services exams are highly competitive and need a backup degree plan."
+    ],
+    "riasec": { "R": 0, "I": 2, "A": 2, "S": 3, "E": 2, "C": 1 },
+    "linkedRoleIds": [],
+    "sources": [
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      },
+      { "title": "NCERT Official Portal", "url": "https://ncert.nic.in/" }
+    ],
+    "routes": [
+      {
+        "id": "ba-llb-law",
+        "title": "Integrated BA LLB (5-Year Law)",
+        "careers": [
+          {
+            "id": "legal-counsel",
+            "title": "Advocate / Corporate Legal Counsel",
+            "milestone": "Complete moot courts, law-firm internships and Bar Council enrolment"
+          }
+        ]
+      },
+      {
+        "id": "ba-public-policy",
+        "title": "BA Political Science, Public Policy or Journalism",
+        "careers": [
+          {
+            "id": "policy-civil-services",
+            "title": "Public Policy Analyst / Civil Services",
+            "milestone": "Publish policy briefs and prepare for UPSC/TGPSC or development fellowships"
+          },
+          {
+            "id": "journalist-editor",
+            "title": "Journalist & Research Writer",
+            "milestone": "Build a portfolio of published reporting and complete a newsroom internship"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "polytechnic-diploma",
+    "name": "Polytechnic Engineering Diploma (TG POLYCET)",
+    "category": "diploma",
+    "summary": "Three-year hands-on engineering diploma in CSE, ECE, EEE, Mechanical or Civil via SBTET Telangana. Leads straight to junior-engineer jobs or 2nd-year B.Tech via TG ECET.",
+    "durationYears": 3,
+    "yearsToEarn": 3,
+    "budgetTier": "low",
+    "relocationTypical": false,
+    "entranceExams": ["TG POLYCET", "TG ECET (for lateral B.Tech entry)"],
+    "tradeOffs": [
+      "Specialises early into one engineering branch right after Class 10.",
+      "Lateral B.Tech adds 3 more years if you decide to pursue a full degree afterward."
+    ],
+    "riasec": { "R": 3, "I": 2, "A": 0, "S": 1, "E": 1, "C": 2 },
+    "linkedRoleIds": ["backend", "cloud-devops", "android", "cybersecurity"],
+    "sources": [
+      { "title": "SBTET Telangana", "url": "https://www.sbtet.telangana.gov.in/" },
+      { "title": "TG POLYCET Official Portal", "url": "https://polycet.sbtet.telangana.gov.in/" }
+    ],
+    "routes": [
+      {
+        "id": "diploma-cse-it",
+        "title": "Diploma in Computer / Electronics Engineering",
+        "careers": [
+          {
+            "id": "junior-systems-tech",
+            "title": "Junior Software / Systems Technician",
+            "linkedRoleId": "cloud-devops",
+            "milestone": "Complete industrial training semester and enter an IT infrastructure or support role"
+          }
+        ]
+      },
+      {
+        "id": "ecet-lateral-btech",
+        "title": "Lateral Entry B.Tech (via TG ECET)",
+        "careers": [
+          {
+            "id": "lateral-software-eng",
+            "title": "Software Engineer (Diploma + B.Tech)",
+            "linkedRoleId": "backend",
+            "milestone": "Bridge into 2nd-year B.Tech via TG ECET and ship portfolio APIs for internships"
+          }
+        ]
+      },
+      {
+        "id": "diploma-core-je",
+        "title": "Diploma in Mechanical / Civil / Electrical",
+        "careers": [
+          {
+            "id": "junior-engineer",
+            "title": "Junior Engineer (Railways / SSC JE / Industry)",
+            "milestone": "Finish 6-month industrial training and qualify for Junior Engineer recruitment"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "iti-trades",
+    "name": "ITI Technical Trades (NCVT / DGT)",
+    "category": "iti",
+    "summary": "One- to two-year skill-focused trades (Electrician, Fitter, COPA, Electronics Mechanic) certified by NCVT, built for fastest entry into paid apprenticeships and technical work.",
+    "durationYears": 2,
+    "yearsToEarn": 2,
+    "budgetTier": "low",
+    "relocationTypical": false,
+    "entranceExams": ["Telangana ITI Admissions (Class 10 merit)", "All India Trade Test (NCVT)"],
+    "tradeOffs": [
+      "Focused on practical trade execution rather than university theory.",
+      "Higher engineering degrees later require Polytechnic lateral entry or open schooling."
+    ],
+    "riasec": { "R": 3, "I": 1, "A": 0, "S": 1, "E": 1, "C": 2 },
+    "linkedRoleIds": ["cloud-devops"],
+    "sources": [
+      { "title": "Directorate General of Training (DGT)", "url": "https://dgt.gov.in/" },
+      { "title": "Skill India Digital Hub", "url": "https://www.skillindiadigital.gov.in/" }
+    ],
+    "routes": [
+      {
+        "id": "iti-apprenticeship",
+        "title": "NCVT Trade Certificate + NAPS Apprenticeship",
+        "careers": [
+          {
+            "id": "industrial-technician",
+            "title": "Certified Electrician / Industrial Technician",
+            "milestone": "Pass NCVT trade test and complete a paid apprenticeship under NAPS or Railways"
+          }
+        ]
+      },
+      {
+        "id": "iti-copa-it",
+        "title": "ITI COPA / Electronics Mechanic",
+        "careers": [
+          {
+            "id": "it-support-tech",
+            "title": "IT Support & Hardware Technician",
+            "linkedRoleId": "cloud-devops",
+            "milestone": "Build Linux/networking lab skills and enter an IT operations support desk role"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vocational-inter",
+    "name": "Intermediate Vocational Courses (TGBIE)",
+    "category": "vocational",
+    "summary": "Two-year Telangana Intermediate vocational tracks (Computer Science & Engineering, Accounting & Taxation, Medical Lab Technician) blending Class 12 equivalency with job-ready skills.",
+    "durationYears": 2,
+    "yearsToEarn": 2,
+    "budgetTier": "low",
+    "relocationTypical": false,
+    "entranceExams": ["TGBIE Vocational Admissions", "TGBIE Bridge Course (for degree/ECET)"],
+    "tradeOffs": [
+      "Entering standard B.Tech or science degrees later requires passing the TGBIE Bridge Course.",
+      "Quality of lab equipment varies significantly across colleges—verify labs before enrolling."
+    ],
+    "riasec": { "R": 3, "I": 1, "A": 1, "S": 2, "E": 1, "C": 3 },
+    "linkedRoleIds": ["frontend", "fullstack"],
+    "sources": [
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      },
+      { "title": "Skill India Digital Hub", "url": "https://www.skillindiadigital.gov.in/" }
+    ],
+    "routes": [
+      {
+        "id": "vocational-cs-web",
+        "title": "Vocational CSE + Bridge Course / B.Voc",
+        "careers": [
+          {
+            "id": "web-assistant-dev",
+            "title": "Junior Web & Office Systems Developer",
+            "linkedRoleId": "frontend",
+            "milestone": "Complete on-the-job training and ship accessible web projects for junior roles"
+          }
+        ]
+      },
+      {
+        "id": "vocational-mlt-accounts",
+        "title": "Vocational Medical Lab / Accounting & Taxation",
+        "careers": [
+          {
+            "id": "diagnostic-lab-tech",
+            "title": "Diagnostic Lab / Accounts Technician",
+            "milestone": "Finish vocational clinical or accounts apprenticeship and start full-time work"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sports-pathway",
+    "name": "Sports Academies & SAI Schemes",
+    "category": "sports",
+    "summary": "Structured athletic development through Sports Authority of India (SAI) Training Centres, Khelo India academies and sports-quota degrees alongside regular Intermediate.",
+    "durationYears": 2,
+    "yearsToEarn": 4,
+    "budgetTier": "medium",
+    "relocationTypical": true,
+    "entranceExams": ["SAI Selection Trials (STC / NCOE)", "Khelo India Youth & University Games"],
+    "tradeOffs": [
+      "Injury risk and narrow elite selection mean you should always pair training with a completed Class 12 + degree.",
+      "Often requires relocating to a residential SAI or state sports academy."
+    ],
+    "riasec": { "R": 3, "I": 1, "A": 1, "S": 3, "E": 2, "C": 1 },
+    "linkedRoleIds": [],
+    "sources": [
+      {
+        "title": "Sports Authority of India (SAI)",
+        "url": "https://sportsauthorityofindia.nic.in/"
+      },
+      { "title": "Khelo India Official Portal", "url": "https://kheloindia.gov.in/" }
+    ],
+    "routes": [
+      {
+        "id": "sai-competitive-sport",
+        "title": "SAI NCOE / State Academy + Sports Quota Degree",
+        "careers": [
+          {
+            "id": "competitive-athlete",
+            "title": "Competitive Athlete / Sports Quota Recruitment",
+            "milestone": "Earn state/national federation medals to qualify for PSU or academy sponsorships"
+          }
+        ]
+      },
+      {
+        "id": "bped-sports-science",
+        "title": "B.P.Ed / B.Sc Sports Science & Coaching",
+        "careers": [
+          {
+            "id": "sports-coach-scientist",
+            "title": "Certified Sports Coach / Strength & Conditioning Specialist",
+            "milestone": "Complete NSNIS diploma or B.P.Ed and coach at a school or state academy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "arts-music",
+    "name": "Performing Arts, Music & Fine Arts",
+    "category": "arts",
+    "summary": "Classical or contemporary music, dance, theatre, visual arts and audio production—pursued alongside Class 12 via conservatory exams and BFA/BPA university degrees.",
+    "durationYears": 2,
+    "yearsToEarn": 4,
+    "budgetTier": "medium",
+    "relocationTypical": true,
+    "entranceExams": ["CUET UG (Performing / Visual Arts)", "University Practical Auditions"],
+    "tradeOffs": [
+      "Early income is often freelance or project-based before building a steady reputation.",
+      "Requires sustained daily practice and a public portfolio or performance record."
+    ],
+    "riasec": { "R": 1, "I": 1, "A": 3, "S": 2, "E": 2, "C": 0 },
+    "linkedRoleIds": ["frontend"],
+    "sources": [
+      { "title": "Sangeet Natak Akademi", "url": "https://sangeetnatak.gov.in/" },
+      { "title": "Lalit Kala Akademi", "url": "https://lalitkala.gov.in/" }
+    ],
+    "routes": [
+      {
+        "id": "bpa-music-stage",
+        "title": "BPA Music, Dance or Theatre",
+        "careers": [
+          {
+            "id": "performing-artist",
+            "title": "Performing Artist / Music Educator",
+            "milestone": "Build a recorded recital portfolio, graded exams and teaching or ensemble work"
+          }
+        ]
+      },
+      {
+        "id": "bfa-visual-media",
+        "title": "BFA Visual Arts, Animation & Sound Production",
+        "careers": [
+          {
+            "id": "multimedia-creator",
+            "title": "Visual / Multimedia Creative Producer",
+            "linkedRoleId": "frontend",
+            "milestone": "Publish an interactive visual showreel and join a studio or digital media team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "design-pathway",
+    "name": "Design & Creative Technology",
+    "category": "design",
+    "summary": "Product design, UX/UI, communication design, animation and fashion—open after any Class 12 stream (MPC keeps IIT B.Des via UCEED widest open).",
+    "durationYears": 2,
+    "yearsToEarn": 5,
+    "budgetTier": "flexible",
+    "relocationTypical": true,
+    "entranceExams": ["UCEED (IITs)", "NID DAT", "NIFT Entrance Exam"],
+    "tradeOffs": [
+      "Top public design institutes have small seat intakes and test drawing plus visual problem-solving.",
+      "Private design colleges can be expensive—check public institutes (IIT/NID/NIFT) first."
+    ],
+    "riasec": { "R": 1, "I": 2, "A": 3, "S": 2, "E": 2, "C": 1 },
+    "linkedRoleIds": ["frontend", "android", "fullstack"],
+    "sources": [
+      { "title": "UCEED Official Portal (IIT Bombay)", "url": "https://www.uceed.iitb.ac.in/" },
+      {
+        "title": "National Institute of Design (NID) Admissions",
+        "url": "https://admissions.nid.edu/"
+      },
+      {
+        "title": "National Institute of Fashion Technology (NIFT)",
+        "url": "https://www.nift.ac.in/"
+      }
+    ],
+    "routes": [
+      {
+        "id": "bdes-product-ux",
+        "title": "B.Des Product & Interaction Design (UCEED / NID)",
+        "careers": [
+          {
+            "id": "ux-product-designer",
+            "title": "UI/UX & Product Designer",
+            "linkedRoleId": "frontend",
+            "milestone": "Ship 3 research-backed UX case studies and a live prototype for a design internship"
+          }
+        ]
+      },
+      {
+        "id": "bdes-fashion-comm",
+        "title": "B.Des Communication / Fashion Design (NIFT / NID)",
+        "careers": [
+          {
+            "id": "brand-fashion-designer",
+            "title": "Brand, Visual or Fashion Designer",
+            "milestone": "Curate a studio portfolio and complete an apprenticeship with a design house"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "defence-nda",
+    "name": "Defence Officer Route (NDA after Intermediate)",
+    "category": "defence",
+    "summary": "Commissioned officer path into the Indian Army, Navy or Air Force via UPSC NDA right after Class 12 (MPC required for Air Force and Navy; any stream for Army).",
+    "durationYears": 2,
+    "yearsToEarn": 5,
+    "budgetTier": "low",
+    "relocationTypical": true,
+    "entranceExams": ["UPSC NDA & NA Examination", "Services Selection Board (SSB) Interview"],
+    "tradeOffs": [
+      "Strict written, psychological (SSB) and medical fitness standards—always keep a parallel college plan.",
+      "Requires full residential academy training and nationwide postings."
+    ],
+    "riasec": { "R": 3, "I": 2, "A": 0, "S": 2, "E": 3, "C": 2 },
+    "linkedRoleIds": ["cybersecurity", "cloud-devops"],
+    "sources": [
+      { "title": "Union Public Service Commission (UPSC)", "url": "https://upsc.gov.in/" },
+      {
+        "title": "Telangana Board of Intermediate Education (TGBIE)",
+        "url": "https://tgbie.cgg.gov.in/"
+      }
+    ],
+    "routes": [
+      {
+        "id": "nda-academy",
+        "title": "National Defence Academy (3 yrs) + IMA / INA / AFA",
+        "careers": [
+          {
+            "id": "commissioned-officer",
+            "title": "Commissioned Officer (Army / Navy / Air Force)",
+            "milestone": "Clear UPSC NDA, SSB interview and medicals to join Khadakwasla academy"
+          }
+        ]
+      },
+      {
+        "id": "defence-tech-entry",
+        "title": "Technical Entry Scheme (TES) / Cyber & Signals",
+        "careers": [
+          {
+            "id": "defence-systems-officer",
+            "title": "Defence Systems & Cyber Operations Officer",
+            "linkedRoleId": "cybersecurity",
+            "milestone": "Pair MPC + engineering foundation with defence technical entry and security training"
+          }
+        ]
+      }
+    ]
+  }
+]

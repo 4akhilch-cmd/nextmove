@@ -4,18 +4,24 @@
  * checks cross-references (ids, skill subsets, vocabulary), throwing on any
  * problem so bad data can never reach a student.
  */
-import { ROLE_IDS } from '../config';
+import { ROLE_IDS, STREAM_CATEGORIES } from '../config';
+import assessmentJson from './assessment.json';
 import demoStudentJson from './demo-student.json';
 import opportunitiesJson from './opportunities.json';
 import rolesJson from './roles.json';
+import streamsJson from './streams.json';
 import {
+  AssessmentFileSchema,
   DemoStudentSchema,
   OpportunitiesFileSchema,
   RolesFileSchema,
+  StreamsFileSchema,
+  type AssessmentQuestion,
   type DemoStudent,
   type Opportunity,
   type Role,
   type RoleId,
+  type StreamOption,
 } from './schemas';
 
 /** Ids that appear more than once in a list. */
@@ -123,6 +129,54 @@ export function getRole(roles: readonly Role[], id: RoleId): Role {
   return role;
 }
 
+/** Cross-reference problems in validated post-Class-10 streams. */
+export function findStreamIssues(streams: readonly StreamOption[]): string[] {
+  const categories = new Set(streams.map((s) => s.category));
+  return [
+    ...findDuplicates(streams.map((s) => s.id)).map((id) => `duplicate stream "${id}"`),
+    ...STREAM_CATEGORIES.filter((cat) => !categories.has(cat)).map(
+      (cat) => `missing stream category "${cat}"`,
+    ),
+    ...findDuplicates(streams.flatMap((s) => s.routes.map((r) => r.id))).map(
+      (id) => `duplicate route "${id}"`,
+    ),
+    ...findDuplicates(
+      streams.flatMap((s) => s.routes.flatMap((r) => r.careers.map((c) => c.id))),
+    ).map((id) => `duplicate career "${id}"`),
+  ];
+}
+
+/** Cross-reference problems in validated assessment questions. */
+export function findAssessmentIssues(questions: readonly AssessmentQuestion[]): string[] {
+  return [
+    ...findDuplicates(questions.map((q) => q.id)).map((id) => `duplicate question "${id}"`),
+    ...questions.flatMap((q) =>
+      findDuplicates(q.options.map((o) => o.id)).map((id) => `${q.id}: duplicate option "${id}"`),
+    ),
+  ];
+}
+
+/** Validates raw streams JSON. @throws on schema or cross-reference errors. */
+export function loadStreams(raw: unknown): StreamOption[] {
+  const streams = StreamsFileSchema.parse(raw);
+  assertNoIssues('streams.json', findStreamIssues(streams));
+  return streams;
+}
+
+/** Validates raw assessment JSON. @throws on schema or cross-reference errors. */
+export function loadAssessment(raw: unknown): AssessmentQuestion[] {
+  const questions = AssessmentFileSchema.parse(raw);
+  assertNoIssues('assessment.json', findAssessmentIssues(questions));
+  return questions;
+}
+
+/** Looks up a stream option by id. @throws when the id is unknown. */
+export function getStream(streams: readonly StreamOption[], id: string): StreamOption {
+  const found = streams.find((s) => s.id === id);
+  if (!found) throw new Error(`Unknown stream "${id}"`);
+  return found;
+}
+
 /** All seven roles, validated at load time. */
 export const ROLES: readonly Role[] = loadRoles(rolesJson);
 
@@ -131,3 +185,9 @@ export const OPPORTUNITIES: readonly Opportunity[] = loadOpportunities(opportuni
 
 /** Riya, the demo student, validated at load time. */
 export const DEMO_STUDENT: DemoStudent = loadDemoStudent(demoStudentJson, ROLES);
+
+/** Post-Class-10 stream options, validated at load time. */
+export const STREAMS: readonly StreamOption[] = loadStreams(streamsJson);
+
+/** 10-question interest + aptitude assessment bank, validated at load time. */
+export const ASSESSMENT_QUESTIONS: readonly AssessmentQuestion[] = loadAssessment(assessmentJson);

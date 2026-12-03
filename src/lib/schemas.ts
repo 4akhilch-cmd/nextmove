@@ -6,7 +6,13 @@
 import { Type, type Schema } from '@google/genai';
 import { z } from 'zod';
 import { API, DATA_RULES, MONTHS_PER_YEAR, PLANNER, STUDENT_LIMITS } from '../config';
-import { InterestTagSchema, RoleIdSchema } from '../data/schemas';
+import {
+  BudgetLevelSchema,
+  EducationStageSchema,
+  InterestTagSchema,
+  RiasecDimensionSchema,
+  RoleIdSchema,
+} from '../data/schemas';
 
 const KEBAB_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_ID_LENGTH = 60;
@@ -301,8 +307,68 @@ export const MatchRequestSchema = z.strictObject({
   eligibleOnly: z.boolean().optional(),
 });
 
+// ---------------------------------------------------------------------------
+// POST /api/explain-stream
+// ---------------------------------------------------------------------------
+
+/** Strict request schema for `/api/explain-stream`. */
+export const ExplainStreamRequestSchema = z.strictObject({
+  stage: EducationStageSchema,
+  topDimensions: z.array(RiasecDimensionSchema).min(1).max(3),
+  constraints: z.strictObject({
+    budget: BudgetLevelSchema,
+    maxYearsToEarn: z.int().min(1).max(10),
+    willingToRelocate: z.boolean(),
+  }),
+  streams: z
+    .array(
+      z.strictObject({
+        streamId: skillIdSchema,
+        name: shortText(DATA_RULES.maxTextLength),
+        fitPercent: z.int().min(0).max(100),
+        reasons: z.array(shortText(DATA_RULES.maxTextLength)).max(5),
+      }),
+    )
+    .min(1)
+    .max(API.maxStreamExplainItems),
+});
+
+/** Validated Gemini JSON schema for `/api/explain-stream`. */
+export const ExplainStreamModelResponseSchema = z.strictObject({
+  explanations: z
+    .array(
+      z.strictObject({
+        streamId: skillIdSchema,
+        why: shortText(API.maxStreamExplainChars),
+      }),
+    )
+    .min(1)
+    .max(API.maxStreamExplainItems),
+});
+
+/** `@google/genai` responseSchema for `/api/explain-stream`. */
+export const EXPLAIN_STREAM_GEMINI_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  required: ['explanations'],
+  properties: {
+    explanations: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        required: ['streamId', 'why'],
+        properties: {
+          streamId: { type: Type.STRING },
+          why: { type: Type.STRING },
+        },
+      },
+    },
+  },
+};
+
 /** Inferred request payload types. */
 export type ExplainRequest = z.infer<typeof ExplainRequestSchema>;
+/** Inferred `/api/explain-stream` request payload type. */
+export type ExplainStreamRequest = z.infer<typeof ExplainStreamRequestSchema>;
 /** Inferred `/api/projects` request payload type. */
 export type ProjectsRequest = z.infer<typeof ProjectsRequestSchema>;
 /** Inferred `/api/live` request payload type. */
