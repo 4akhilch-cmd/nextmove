@@ -1,8 +1,8 @@
 /**
  * @module ui/views/week
- * Screen 6: This week (the agent). Progress ring, checkbox task list with
- * learn/build/apply chips and per-task Google Calendar links, `.ics` calendar
- * download, weekly check-in + re-route proposal, and week history timeline.
+ * Screen 6 ("The Sketchbook"): This week as a ruled notebook planner page with
+ * dated rows, yellow highlighter on the current task, pencil strike-through on
+ * done tasks, secondary blue-ink calendar/ICS links, and check-in proof marks.
  */
 import { TASK_CATEGORY_LABEL } from '../constants';
 import { el } from '../dom';
@@ -12,11 +12,12 @@ import { renderChip, renderSourceChip } from '../components/chip';
 import { renderProgressRing } from '../components/progress-ring';
 import { renderStepSection } from '../components/section';
 import { renderSkeleton } from '../components/skeleton';
+import { renderLabelTag } from '../components/sketch';
 import { renderEmptyState } from '../components/states';
 import type { TaskVM, WeekHistoryVM, WeekPlanVM, WeekVM } from '../types';
 import { renderCheckInPanel } from './checkin';
 
-/** Renders the week summary header card with progress ring and `.ics` download button. */
+/** Renders the week summary header card with progress ring and secondary `.ics` button. */
 function renderWeekHeader(plan: WeekPlanVM): HTMLElement {
   const wordingBadge =
     plan.wording === 'loading'
@@ -24,6 +25,7 @@ function renderWeekHeader(plan: WeekPlanVM): HTMLElement {
       : renderSourceChip(plan.wording);
   return renderCard({
     tag: 'div',
+    taped: true,
     className: 'week-header-card',
     children: [
       el(
@@ -36,7 +38,7 @@ function renderWeekHeader(plan: WeekPlanVM): HTMLElement {
           el('h3', undefined, `Week ${String(plan.weekNumber)} · ${plan.rangeLabel}`),
           el(
             'p',
-            { class: 'notation muted' },
+            { class: 'mono muted' },
             `${String(plan.done)} of ${String(plan.tasks.length)} tasks · ${plan.budgetLabel} · Load ×${plan.loadFactor.toFixed(1)}`,
           ),
           el('div', { class: 'cluster' }, wordingBadge),
@@ -44,7 +46,7 @@ function renderWeekHeader(plan: WeekPlanVM): HTMLElement {
       ),
       renderButton({
         label: 'Add week to calendar (.ics)',
-        variant: 'primary',
+        variant: 'ghost',
         icon: 'download',
         action: 'download-ics',
       }),
@@ -52,12 +54,12 @@ function renderWeekHeader(plan: WeekPlanVM): HTMLElement {
   });
 }
 
-/** Renders the footer row (day, minutes and Google Calendar link) of a weekly task. */
+/** Renders the footer row (dated mono stamp and secondary Google Calendar link). */
 function renderTaskFoot(task: TaskVM): HTMLDivElement {
   return el(
     'div',
     { class: 'task-foot' },
-    el('span', { class: 'notation muted' }, `${task.dayLabel} · ${String(task.minutes)} min`),
+    el('span', { class: 'mono muted' }, `${task.dayLabel} · ${String(task.minutes)} min`),
     renderLinkButton({
       label: 'Google Calendar',
       href: task.calendarUrl,
@@ -69,8 +71,8 @@ function renderTaskFoot(task: TaskVM): HTMLDivElement {
   );
 }
 
-/** Renders one weekly task checkbox row with category chip and Google Calendar link. */
-function renderTaskItem(task: TaskVM): HTMLLIElement {
+/** Renders one dated planner row: highlighted when current, pencil-struck when done. */
+function renderTaskItem(task: TaskVM, isCurrent: boolean): HTMLLIElement {
   const checkbox = el('input', {
     type: 'checkbox',
     id: `task-${task.id}`,
@@ -79,9 +81,20 @@ function renderTaskItem(task: TaskVM): HTMLLIElement {
     'data-change': 'toggle-task',
     'data-task-id': task.id,
   });
+  const titleRow = el(
+    'span',
+    { class: 'task-title-row' },
+    el('span', { class: 'task-title' }, task.title),
+    isCurrent ? renderLabelTag('Next up', 'pen') : null,
+  );
+  const cls = task.done
+    ? 'task-item task-item--done'
+    : isCurrent
+      ? 'task-item task-item--current'
+      : 'task-item';
   return el(
     'li',
-    { class: task.done ? 'task-item task-item--done' : 'task-item' },
+    { class: cls },
     el(
       'div',
       { class: 'task-top' },
@@ -89,12 +102,7 @@ function renderTaskItem(task: TaskVM): HTMLLIElement {
         'label',
         { class: 'task-check-label', for: `task-${task.id}` },
         checkbox,
-        el(
-          'span',
-          { class: 'stack' },
-          el('span', { class: 'task-title' }, task.title),
-          el('span', { class: 'task-detail' }, task.detail),
-        ),
+        el('span', { class: 'stack' }, titleRow, el('span', { class: 'task-detail' }, task.detail)),
       ),
       renderChip(TASK_CATEGORY_LABEL[task.category], task.category),
     ),
@@ -102,7 +110,7 @@ function renderTaskItem(task: TaskVM): HTMLLIElement {
   );
 }
 
-/** Renders one week entry in the knight-hop history timeline. */
+/** Renders one week entry in the notebook log timeline. */
 function renderHistoryItem(entry: WeekHistoryVM): HTMLLIElement {
   return el(
     'li',
@@ -114,7 +122,7 @@ function renderHistoryItem(entry: WeekHistoryVM): HTMLLIElement {
       el(
         'div',
         { class: 'cluster' },
-        entry.current ? renderChip('Current', 'accent') : null,
+        entry.current ? renderLabelTag('Current', 'pen') : null,
         renderChip(`${String(entry.percent)}% done`, entry.percent >= 90 ? 'strong' : 'neutral'),
         renderChip(`×${entry.loadFactor.toFixed(1)}`, 'neutral'),
       ),
@@ -129,7 +137,7 @@ function renderHistoryItem(entry: WeekHistoryVM): HTMLLIElement {
   );
 }
 
-/** Renders the week history timeline block. */
+/** Renders the week history log block. */
 function renderHistory(history: readonly WeekHistoryVM[]): HTMLDivElement {
   if (history.length === 0) {
     return el(
@@ -150,17 +158,37 @@ function renderHistory(history: readonly WeekHistoryVM[]): HTMLDivElement {
   );
 }
 
+/** Renders the ruled planner sheet containing dated weekly task rows. */
+function renderPlannerSheet(plan: WeekPlanVM): HTMLElement {
+  if (plan.wording === 'loading') {
+    return renderSkeleton('Preparing your weekly tasks…', 'cards', 3);
+  }
+  if (plan.tasks.length === 0) {
+    return renderEmptyState({
+      title: 'No tasks scheduled yet',
+      message: 'Pick a target role and project to generate this week’s 3–5 tasks.',
+    });
+  }
+  const currentId = plan.tasks.find((t) => !t.done)?.id ?? null;
+  return el(
+    'div',
+    { class: 'planner-page stack' },
+    el(
+      'div',
+      { class: 'card-header' },
+      renderLabelTag(`Planner · ${plan.rangeLabel}`),
+      el('span', { class: 'mono muted' }, 'Highlighted = next up · Struck = done'),
+    ),
+    el(
+      'ul',
+      { class: 'task-list' },
+      ...plan.tasks.map((t) => renderTaskItem(t, t.id === currentId)),
+    ),
+  );
+}
+
 /** Renders Screen 6 (This week — the personal career agent). */
 export function renderWeek(vm: WeekVM): HTMLElement {
-  const tasksBlock =
-    vm.plan.wording === 'loading'
-      ? renderSkeleton('Preparing your weekly tasks…', 'cards', 3)
-      : vm.plan.tasks.length > 0
-        ? el('ul', { class: 'task-list' }, ...vm.plan.tasks.map(renderTaskItem))
-        : renderEmptyState({
-            title: 'No tasks scheduled yet',
-            message: 'Pick a target role and project to generate this week’s 3–5 tasks.',
-          });
   return renderStepSection({
     step: 'week',
     heading: 'This week’s moves',
@@ -168,7 +196,7 @@ export function renderWeek(vm: WeekVM): HTMLElement {
     backStep: 'polish',
     children: [
       renderWeekHeader(vm.plan),
-      el('div', { 'aria-live': 'polite' }, tasksBlock),
+      el('div', { 'aria-live': 'polite' }, renderPlannerSheet(vm.plan)),
       renderCheckInPanel(vm.checkIn, vm.reroute),
       renderHistory(vm.history),
     ],

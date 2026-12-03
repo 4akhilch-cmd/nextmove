@@ -1,14 +1,15 @@
 /**
  * @module ui/views/checkin
- * Weekly check-in form and adaptive re-route proposal panel for Screen 6.
- * When a role switch is proposed, displays transferable skills, new gaps, and
- * explicit student-approval controls (SPEC section 1, screen 6).
+ * Weekly check-in form and adaptive re-route proof-marked proposal panel
+ * ("The Sketchbook"): old plan struck through, new plan inserted with a caret
+ * (`‸`), plus a pen-red margin note explaining why.
  */
 import { el } from '../dom';
 import { renderButton } from '../components/button';
 import { renderCard } from '../components/card';
 import { renderChip } from '../components/chip';
 import { renderCheckboxRow } from '../components/field';
+import { renderLabelTag, renderProofMark } from '../components/sketch';
 import type { CheckInVM, RerouteVM, RoleSwitchVM } from '../types';
 
 /** Renders the role-selector dropdown inside the check-in form. */
@@ -33,6 +34,7 @@ function renderCheckInForm(checkIn: CheckInVM): HTMLElement {
   const form = el(
     'form',
     { class: 'stack', 'data-form': 'checkin' },
+    renderLabelTag('End-of-week check-in'),
     el('h3', undefined, 'Weekly check-in'),
     el(
       'p',
@@ -59,11 +61,11 @@ function renderCheckInForm(checkIn: CheckInVM): HTMLElement {
         label: 'Plan next week',
         type: 'submit',
         variant: 'primary',
-        icon: 'path',
+        trailingIcon: 'arrow-right',
       }),
     ),
   );
-  return renderCard({ tag: 'div', children: [form] });
+  return renderCard({ tag: 'div', taped: 'top', children: [form] });
 }
 
 /** Renders approval/decline buttons or the decided status chip for a role switch. */
@@ -122,13 +124,30 @@ function renderRoleSwitchProposal(proposal: RoleSwitchVM): HTMLDivElement {
   );
 }
 
-/** Renders the adaptive re-route decision card. */
+/** Renders the proof-edited old -> new plan line for a re-route decision. */
+function renderRerouteProofLine(reroute: RerouteVM): HTMLParagraphElement {
+  if (reroute.roleSwitch) {
+    return el(
+      'p',
+      { class: 'reroute-proof' },
+      renderProofMark(reroute.roleSwitch.fromRole, reroute.roleSwitch.toRole),
+    );
+  }
+  return el(
+    'p',
+    { class: 'reroute-proof' },
+    renderProofMark('This week’s pace (×1.0)', `Next week (×${reroute.factor.toFixed(1)})`),
+  );
+}
+
+/** Renders the adaptive re-route proof-marked card with pen-red margin note. */
 function renderRerouteCard(reroute: RerouteVM | null): HTMLElement {
   if (!reroute) {
     return renderCard({
       tag: 'div',
       variant: 'sunken',
       children: [
+        renderLabelTag('Proof edit'),
         el('h3', undefined, 'Adaptive re-route'),
         el(
           'p',
@@ -141,16 +160,23 @@ function renderRerouteCard(reroute: RerouteVM | null): HTMLElement {
   return renderCard({
     tag: 'div',
     variant: 'selected',
+    taped: true,
     attrs: { 'aria-live': 'polite' },
     children: [
       el(
         'div',
         { class: 'card-header' },
         el('h3', undefined, reroute.title),
-        renderChip(`Load ×${reroute.factor.toFixed(1)}`, 'accent'),
+        renderLabelTag(`Load ×${reroute.factor.toFixed(1)}`, 'pen'),
       ),
-      el('p', undefined, reroute.reason),
-      el('p', { class: 'notation muted' }, reroute.nextWeekLabel),
+      renderRerouteProofLine(reroute),
+      el(
+        'aside',
+        { class: 'reroute-margin-note' },
+        el('span', { class: 'mono reroute-margin-tag' }, 'Editor note'),
+        el('p', { class: 'hand reroute-margin-text' }, reroute.reason),
+      ),
+      el('p', { class: 'mono muted' }, reroute.nextWeekLabel),
       reroute.roleSwitch ? renderRoleSwitchProposal(reroute.roleSwitch) : null,
     ],
   });

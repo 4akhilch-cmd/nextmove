@@ -1333,7 +1333,7 @@
   color: var(--muted);
 }
 
-/* ── Screen 6: This week (agent) ───────────────────────────────────────────── */
+/* ── Screen 6: This week (Planner page + Check-in proof marks) ─────────────── */
 .week-header-card {
   display: flex;
   flex-wrap: wrap;
@@ -1349,23 +1349,60 @@
   gap: var(--space-5);
 }
 
+.planner-page {
+  position: relative;
+  padding: var(--space-5);
+  border: 2px solid var(--card-border-color);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+@media (width >= 40rem) {
+  .planner-page {
+    padding-inline-start: var(--space-7);
+  }
+
+  .planner-page::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 2rem;
+    inline-size: 5px;
+    border-inline-start: 1.5px solid var(--margin-red);
+    border-inline-end: 1.5px solid var(--margin-red);
+    pointer-events: none;
+  }
+}
+
 .task-list {
   display: grid;
-  gap: var(--space-3);
+  gap: 0;
 }
 
 .task-item {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  border-block-end: 1.5px solid var(--rule-line);
+  background: transparent;
   transition: background-color var(--duration-base) var(--ease-out);
 }
 
+.task-item:last-child {
+  border-block-end: 0;
+}
+
+.task-item--current {
+  background: var(--highlighter-soft);
+  border-inline-start: 4px solid var(--pen);
+}
+
+.task-item--current .muted {
+  color: var(--ink);
+}
+
 .task-item--done {
-  background: var(--color-sunken);
+  background: var(--paper-sunken);
 }
 
 .task-top {
@@ -1388,22 +1425,31 @@
   block-size: 1.35rem;
   margin-block-start: 2px;
   margin-inline: 0;
-  accent-color: var(--color-primary);
+  accent-color: var(--pen);
   flex-shrink: 0;
 }
 
+.task-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .task-title {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 
 .task-item--done .task-title {
   text-decoration: line-through;
-  color: var(--color-text-muted);
+  text-decoration-color: var(--graphite);
+  text-decoration-thickness: 2px;
+  color: var(--muted);
 }
 
 .task-detail {
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  color: var(--graphite);
   margin-block-start: var(--space-1);
 }
 
@@ -1429,6 +1475,32 @@
   }
 }
 
+.reroute-proof {
+  font-size: var(--text-lg);
+  padding: var(--space-3);
+  border: 1.5px dashed var(--card-border-color);
+  background: var(--paper-sunken);
+}
+
+.reroute-margin-note {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 4px solid var(--pen);
+  background: var(--color-accent-tint);
+}
+
+.reroute-margin-tag {
+  color: var(--pen-text);
+  font-weight: 600;
+}
+
+.reroute-margin-text {
+  color: var(--pen-text);
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+
 .role-switch-diff {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
@@ -1437,14 +1509,14 @@
 
 .diff-panel {
   padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-sunken);
+  border: 1.5px solid var(--card-border-color);
+  background: var(--paper-sunken);
   display: grid;
   gap: var(--space-2);
   align-content: start;
 }
 
-/* Week history timeline with subtle knight-hop zigzag */
+/* Week history notebook log */
 .timeline {
   display: grid;
   gap: var(--space-3);
@@ -1454,14 +1526,14 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
-  border-inline-start: 4px solid var(--color-border-strong);
+  border: 2px solid var(--card-border-color);
+  background: var(--paper);
+  border-inline-start: 5px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
 }
 
 .timeline-item--current {
-  border-inline-start-color: var(--color-accent);
+  border-inline-start-color: var(--pen);
 }
 
 @media (width >= 48rem) {
@@ -1473,25 +1545,21 @@
 .timeline-progress {
   inline-size: 100%;
   block-size: 0.5rem;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-sunken);
-  accent-color: var(--color-primary);
+  border: 1px solid var(--card-border-color);
+  background: var(--paper-sunken);
+  accent-color: var(--pen);
 }
 
 .timeline-progress::-webkit-progress-bar {
-  border-radius: var(--radius-sm);
-  background: var(--color-sunken);
+  background: var(--paper-sunken);
 }
 
 .timeline-progress::-webkit-progress-value {
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
+  background: var(--pen);
 }
 
 .timeline-progress::-moz-progress-bar {
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
+  background: var(--pen);
 }
 
 /* ── Preview harness bar (only rendered by src/ui/preview.ts) ──────────────── */
